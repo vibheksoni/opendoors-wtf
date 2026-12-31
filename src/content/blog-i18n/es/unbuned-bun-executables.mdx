@@ -1,7 +1,8 @@
 ---
 title: "Desarmando ejecutables de Bun con unbuned"
-description: "Cómo Bun mete una app entera en un ejecutable y cómo unbuned encuentra el bundle, lee el module graph y recupera el TypeScript original."
+description: "Cómo Bun empaqueta una app en un ejecutable, cómo unbuned recupera el JavaScript y qué queda por leer cuando Bun lo compila a código máquina."
 pubDate: 2026-10-18
+updatedDate: 2026-12-31
 tags:
   - reverse engineering
   - bun
@@ -13,13 +14,16 @@ source: unbuned-bun-executables
 ---
 import { Image } from 'astro:assets';
 import droidModules from '../../../assets/unbuned/droid-modules.png';
+import buildKinds from '../../../assets/diagrams/unbuned-build-kinds.svg';
 import sectionLayout from '../../../assets/diagrams/unbuned-section-layout.svg';
 
 ## Por qué lo construí
 
 Me gusta reversear cosas y ver cómo funcionan las apps por dentro. Muchas de las herramientas que uso empezaron a salir como apps compiladas de Bun. Agentes, CLIs y apps de escritorio llegan como un solo exe grande y ya no puedes abrir una carpeta y leer el JavaScript como en una app normal de Node.
 
-Así que construí [unbuned](https://github.com/vibheksoni/unbuned). Le das el exe y te devuelve el código separado en los archivos reales con sus nombres reales. Si la app se construyó con source maps hasta recuperas el TypeScript original. Es un solo archivo de Python sin dependencias.
+Así que construí [unbuned](https://github.com/vibheksoni/unbuned). Le das el exe y te devuelve el código separado en los archivos reales con sus nombres reales. Si la app se compiló con source maps, incluso recuperas el TypeScript original. Es Python puro, sin dependencias.
+
+**Actualización, 31 de diciembre de 2026:** Bun 1.5 ahora puede compilar una app a código máquina, así que algunos ejecutables de Bun no tienen ningún bundle de JavaScript dentro. unbuned ya lee esos también. La parte nueva empieza en [Cuando no hay bundle](#cuando-no-hay-bundle).
 
 Este post recorre qué hay de verdad dentro de un ejecutable de Bun y cómo unbuned lo desarma. Todos los números vienen de un binario real y un comando así que puedes comprobar todo tú mismo.
 
@@ -34,6 +38,21 @@ Cuando corres `bun build --compile` Bun toma su propio runtime y le pega tu app 
 | macOS Mach-O | el segmento y la sección `__BUN,__bun`, en binarios thin o universales |
 
 Esa sección es todo el objetivo. El resto del archivo es Bun y no interesa para esto. El primer trabajo es encontrar la sección.
+
+### Bun ahora tiene dos tipos de build
+
+Los dos tipos están disponibles en Bun 1.5 y eliges uno con el comando que ejecutas:
+
+| Comando | Qué termina en el exe | Cómo se ejecuta |
+|---|---|---|
+| `bun build --compile app.ts` | tu JavaScript empaquetado | intérprete y JIT |
+| `bun compile app.ts` | código máquina generado a partir de tu JavaScript | directamente en la CPU, sin JIT |
+
+`bun compile` es la forma corta de `bun build --compile --aot`. AOT significa ahead of time (compilación anticipada) y [Bun todavía lo marca como experimental](https://bun.com/docs/compiler/aot). Si quieres la build de JavaScript desde el comando nuevo, puedes ejecutar `bun compile --no-aot`. La build AOT sigue incluyendo un intérprete para cosas como `eval`, donde el código solo aparece en tiempo de ejecución.
+
+<Image src={buildKinds} alt="Diagrama de las dos builds de Bun. bun build --compile guarda un bundle de JavaScript en la sección .bun. bun compile guarda una imagen BUNAOT01 de código máquina en las secciones .bundata y .buncode." style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+
+Los pasos 1 a 4 de abajo tratan de la build de JavaScript. La build de código máquina tiene su propia sección después.
 
 ## Paso 1: encontrar la sección
 
@@ -196,6 +215,114 @@ identical: True
 
 Después escribí el árbol de módulos al disco con los 13 assets al lado y lo ejecuté. El CLI extraído responde `--version` con el mismo `3.0.68` que el binario real. Probé 19 comandos de solo lectura como `--version`, `--help` y `--help` en cada subcomando y todos dieron salida idéntica byte por byte y el mismo código de salida. Eso es una prueba mucho mejor que «la salida parece JavaScript».
 
+## Cuando no hay bundle
+
+Claude Code es el gran ejemplo aquí. [Bun dice](https://bun.com/blog/bun-v1.5) que pasó al compilador AOT en la v2.1.339 y que eso redujo su uso de memoria y CPU en un 40%. El unbuned antiguo simplemente se detenía ahí con `Could not locate JavaScript bundle` porque no había ningún bundle que encontrar.
+
+### Qué desaparece de verdad
+
+Compilé la misma app de dos archivos de las dos formas con Bun 1.5.0 en Windows y busqué en cada exe fragmentos de mi propio código:
+
+| Qué busqué | Build de JavaScript | Build AOT |
+|---|---|---|
+| El cuerpo de mi función | encontrado | ausente |
+| Mis comentarios | ausentes | ausentes |
+| Mis cadenas como `"OPENDOORS"` | encontradas | encontradas |
+| Tamaño del archivo | 162.6 MB | 75.4 MB |
+
+El archivo AOT es más pequeño porque Bun deja fuera su JIT y su propia CLI. Eso sí, esta es una app diminuta. En una app grande, el código máquina puede pesar más de lo que ahorraste.
+
+### El código fuente todavía puede filtrarse
+
+Una build AOT no siempre significa cero código fuente. JavaScript permite que un programa imprima sus propias funciones con `fn.toString()`, así que Bun tiene que conservar ese texto cuando pueda hacer falta.
+
+Añadí una línea que llamaba a `checkout.toString()` y volví a compilar. El texto completo de `checkout` estaba de nuevo dentro del exe, sin los tipos. La otra función de la app seguía ausente.
+
+Si distribuyes builds AOT y esto te importa, hay un flag para ello:
+
+```bash
+bun compile --no-compile-function-source app.ts
+```
+
+Con ese flag el texto desapareció y `checkout.toString()` devolvió `[native code]`. Mis cadenas seguían ahí, y también seguían ahí con `--obfuscate`. Así que nunca pongas un secreto en ninguno de los dos tipos de build.
+
+### Cómo encontrar la imagen
+
+En Windows, una build AOT no tiene sección `.bun`. Tiene una sección `.bundata`, después `.buncode` y después otra `.bundata`. El programa compilado que hay dentro se llama imagen AOT y empieza con los bytes mágicos `BUNAOT01`.
+
+Buscar esos bytes es una trampa. El propio código de Bun también los contiene y conté 24 coincidencias en la build de JavaScript, que no tiene ninguna imagen. Por eso unbuned sigue el puntero a la imagen que guarda el grafo de módulos y solo recurre a una búsqueda si eso falla.
+
+Este es Claude Code 2.1.358 para Windows:
+
+```text
+Container: pe (.bundata section, 236554277 bytes at offset 91975680)
+Executable: 328540832 bytes
+AOT image: BUNAOT01 format 6, 229605376 bytes at offset 91992064 (found by graph pointer)
+Machine code: 169685108 bytes at image offset 59916288
+Compiled functions: 326579
+Strings: 113330 identifiers, 62544 string words, 79541 coded texts
+Obfuscated: function names and source positions are left out of the image
+```
+
+Las cadenas están comprimidas con un código de prefijos, así que ejecutar `strings` sobre el archivo puede pasar por alto muchas de ellas. unbuned las decodifica y escribe todas en `strings.txt`. Ante un binario nuevo, ese es el primer archivo que yo abriría.
+
+### Convertir el código máquina de vuelta en JavaScript
+
+`--lift` va más allá. Decodifica el código máquina, deduce el flujo de control, reconoce las llamadas al motor de Bun y lo escribe todo como JavaScript que puedes leer. Tiene sus propios decodificadores de x86-64 y ARM64, así que sigue sin haber nada que instalar.
+
+Esta es una pequeña función que escribí:
+
+```ts
+function unlock(door: Door, code: string): string {
+  if (!door.locked) {
+    return "already open";
+  }
+  if (code === "opensesame") {
+    door.locked = false;
+    return "welcome in";
+  }
+  door.tries = door.tries + 1;
+  if (door.tries > 3) {
+    return "alarm";
+  }
+  return "wrong code";
+}
+```
+
+Y esto es lo que unbuned recuperó del código máquina:
+
+```js
+function unlock(a0, a1) {
+  if (!(a0._14 & 1)) {
+    return "already open";
+  }
+  const t1 = a1 === "opensesame";
+  if (!t1) {
+    t1._14 = false;
+    return "welcome in";
+  }
+  t1._18 = t1._18 + 1 - (t1._18 >>> 53);
+  return t1._18 + 1 - (t1._18 >>> 53) <= 3 ? "wrong code" : "alarm";
+}
+```
+
+Se ve enseguida lo que hace. La contraseña, los mensajes y el límite de 3 intentos están todos ahí. `_14` es `locked` y `_18` es `tries` porque aquí la imagen no entregó esos nombres de campo.
+
+También se equivocó en dos cosas. La comprobación de `opensesame` está invertida y escribe en `t1` donde debería escribir en `a0`. Por eso digo que la salida es una ayuda para la lectura. No puedes ejecutarla y deberías verificar cualquier cosa importante contra el código máquina.
+
+Bun también mueve el código de sitio. En mi primera versión de esta prueba, `unlock` no aparecía en la salida como función propia porque el compilador la había copiado dentro del código que la llamaba.
+
+En todo Claude Code, convirtió 326,579 funciones en 564 segundos en mi CPU de 16 hilos, sin que fallara ninguna. Eso solo significa que cada función produjo una salida. No significa que todas sean correctas. Todas menos 787 quedaron ubicadas en el módulo fuente del que procedían.
+
+### Lo que todavía no puede hacer
+
+- Bun cambia el formato de la imagen entre versiones. La conversión funciona con el formato 6 y Bun 1.5.0 escribe el formato 8. En mis pequeñas builds de 1.5.0, `--inspect` y las cadenas funcionaron, pero `--lift` se detuvo con un error.
+- Las builds ofuscadas omiten la mayoría de los nombres de función, así que obtienes nombres como `f2041`.
+- Algunos saltos quedan como comentarios `goto`, sobre todo en funciones muy grandes.
+- Cada worker necesita alrededor de 600 MB de memoria. Usa `-j 4` si tu máquina es pequeña.
+
+Si quieres probar hoy el lifter con tu propio código, usa una versión canary de Bun que todavía escriba el formato 6. Yo usé `bun@1.4.5-canary.20261211.1` para el ejemplo anterior.
+
 ## Pruébalo
 
 ```bash
@@ -204,6 +331,7 @@ cd unbuned
 python unbuned.py app.exe            # el JavaScript unido
 python unbuned.py app.exe --inspect  # qué hay dentro, sin escribir nada
 python unbuned.py app.exe --all      # módulos, fuentes originales, assets y bytecode
+python unbuned.py app.exe --lift     # del código máquina a JavaScript en builds AOT
 ```
 
 `--all` en Droid escribe más de 6.000 archivos en unos cuatro segundos y medio.

@@ -144,6 +144,24 @@ def unbuned_section_layout():
     return s
 
 
+def unbuned_build_kinds():
+    """Draw the two kinds of Bun executables and what each one stores."""
+    s = Svg(1200, 470, "The two kinds of executables Bun can build")
+    s.text(40, 52, "Same app, two kinds of builds", size=24, weight=700)
+    s.text(40, 82, "Both come out as one exe but only the first one carries a JavaScript bundle", size=15, color=MUTED)
+    rows = [
+        (120, "bun build --compile", ".bun", ["JavaScript bundle", "file table with real names"], ["interpreter and JIT"], "unbuned", ["writes the files back"], BORDER, TEXT),
+        (290, "bun compile", ".bundata + .buncode", ["BUNAOT01 image", "machine code and strings"], ["CPU, no JIT"], "unbuned --lift", ["writes readable JavaScript"], ACCENT, ACCENT),
+    ]
+    for y, command, section, stored, runs, tool, result, stroke, color in rows:
+        s.box(40, y, 270, 130, command, ["runs on", *runs])
+        s.box(440, y, 320, 130, section, stored, stroke=stroke, title_color=color)
+        s.box(890, y, 270, 130, tool, result)
+        s.arrow(312, y + 65, 438, y + 65, "stores")
+        s.arrow(762, y + 65, 888, y + 65, "read by")
+    return s
+
+
 def ai_review_loop():
     """Draw the five step loop a person and an AI agent run before shipping."""
     s = Svg(1200, 430, "A review loop for working with an AI coding agent")
@@ -183,6 +201,7 @@ def main():
     diagrams = {
         "stealth-browser-architecture.svg": stealth_browser_architecture(),
         "unbuned-section-layout.svg": unbuned_section_layout(),
+        "unbuned-build-kinds.svg": unbuned_build_kinds(),
         "ai-review-loop.svg": ai_review_loop(),
     }
     for name, svg in diagrams.items():

@@ -1,7 +1,8 @@
 ---
 title: "unbunedでBun実行ファイルを分解する"
-description: "Bunがアプリを1つの実行ファイルにまとめる仕組みと、unbunedがバンドルを見つけ、Bunのモジュールグラフを読み、ソースマップから元のTypeScriptを復元する方法を解説します。"
+description: "Bunがアプリを1つの実行ファイルにまとめる仕組み、unbunedでのJavaScript復元、機械語化された場合に読めるもの。"
 pubDate: 2026-10-18
+updatedDate: 2026-12-31
 tags:
   - reverse engineering
   - bun
@@ -13,13 +14,16 @@ source: unbuned-bun-executables
 ---
 import { Image } from 'astro:assets';
 import droidModules from '../../../assets/unbuned/droid-modules.png';
+import buildKinds from '../../../assets/diagrams/unbuned-build-kinds.svg';
 import sectionLayout from '../../../assets/diagrams/unbuned-section-layout.svg';
 
 ## なぜ作ったのか
 
 リバースエンジニアリングが好きで、アプリが中でどう動いているのかを見るのが好きです。最近、自分が使っているツールの多くがBunでコンパイルされたアプリとして配布されるようになりました。コーディングエージェントもCLIもデスクトップアプリも、今はどれも1つの大きなexeで届きます。普通のNodeアプリのようにフォルダを開いてJavaScriptを読む、ということはできません。
 
-そこで [unbuned](https://github.com/vibheksoni/unbuned) を作りました。exeを渡すと、本物のファイル名のまま実際のファイルに分割されたコードが返ってきます。アプリがソースマップ付きでビルドされていれば、元のTypeScriptまで取り戻せます。依存関係のない、Pythonファイル1つだけのツールです。
+そこで[unbuned](https://github.com/vibheksoni/unbuned)を作りました。exeを渡すと、実際のファイル名が付いた元のファイル構成に分割してコードを返してくれます。アプリがソースマップ付きでビルドされていれば、元のTypeScriptまで復元できます。依存関係のない、素のPythonで書いています。
+
+**2026年12月31日追記:** Bun 1.5ではアプリを機械語にコンパイルできるようになったため、Bunの実行ファイルの中にはJavaScriptバンドルがまったく入っていないものもあります。unbunedはそれも読めるようになりました。追加した内容は[バンドルがない場合](#バンドルがない場合)から始まります。
 
 この記事では、Bun実行ファイルの中身が実際にどうなっているのか、そしてunbunedがそれをどう分解するのかを順に説明します。ここに出てくる数字はすべて実際のバイナリと1つのコマンドから得たものなので、自分で全部確認できます。
 
@@ -34,6 +38,21 @@ import sectionLayout from '../../../assets/diagrams/unbuned-section-layout.svg';
 | macOS Mach-O | `__BUN,__bun` のセグメントとセクション(thinバイナリでもuniversalバイナリでも) |
 
 このセクションが対象のすべてです。ファイルの残りはBun自身で、今回の目的には関係ありません。最初の仕事はこのセクションを見つけることです。
+
+### Bunのビルドは2種類になった
+
+Bun 1.5ではどちらの種類も使えて、実行するコマンドで選びます。
+
+| コマンド | exeに入るもの | 実行方法 |
+|---|---|---|
+| `bun build --compile app.ts` | バンドルされたJavaScript | インタプリタとJIT |
+| `bun compile app.ts` | JavaScriptから生成した機械語 | JITなしでCPU上で直接実行 |
+
+`bun compile`は`bun build --compile --aot`の省略形です。AOTはahead of time（事前コンパイル）の意味で、[Bunは今もこれを実験的な機能としています](https://bun.com/docs/compiler/aot)。新しいコマンドでJavaScript版のビルドが欲しい場合は、`bun compile --no-aot`を実行します。AOTビルドにもインタプリタは残っていて、`eval`のように実行時になって初めてコードが現れるものに使われます。
+
+<Image src={buildKinds} alt="2種類のBunビルドの図。bun build --compileはJavaScriptバンドルを.bunセクションに格納します。bun compileは機械語のBUNAOT01イメージを.bundataセクションと.buncodeセクションにまたがって格納します。" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+
+以下の手順1から4はJavaScript版のビルドについての話です。機械語版のビルドは、その後の専用のセクションで扱います。
 
 ## ステップ1: セクションを見つける
 
@@ -196,6 +215,114 @@ identical: True
 
 その後、モジュールツリーを13個のアセットと一緒にディスクへ書き戻し、実行しました。抽出したCLIは `--version` に対して、本物のバイナリと同じ `3.0.68` を返します。`--version`、`--help`、そしてすべてのサブコマンドの `--help` など、読み取り専用のコマンドを19個試して、どれも元のものとバイト単位で同一の出力と同じ終了コードを返しました。出力がJavaScriptっぽく見えるかどうかよりも、はるかに良い確認方法です。
 
+## バンドルがない場合
+
+ここでの代表例はClaude Codeです。[Bunによると](https://bun.com/blog/bun-v1.5)、Claude Codeはv2.1.339でAOTコンパイラに移行し、それによってメモリとCPUの使用量が40%減りました。以前のunbunedは、探すべきバンドルがないので`Could not locate JavaScript bundle`と出して止まるだけでした。
+
+### 実際に何が消えるのか
+
+WindowsのBun 1.5.0で、2ファイルからなる同じアプリを両方の方法でビルドし、それぞれのexeから自分のコードの断片を検索しました。
+
+| 検索したもの | JavaScriptビルド | AOTビルド |
+|---|---|---|
+| 関数の本体 | あり | なし |
+| コメント | なし | なし |
+| `"OPENDOORS"`のような文字列 | あり | あり |
+| ファイルサイズ | 162.6 MB | 75.4 MB |
+
+AOTのファイルが小さいのは、BunがJITと自身のCLIを含めないからです。ただし、これはごく小さなアプリの話です。大きなアプリでは、機械語の増加分が削減分を上回ることがあります。
+
+### それでもソースは漏れることがある
+
+AOTビルドだからといって、ソースコードがまったく含まれないとは限りません。JavaScriptではプログラムが`fn.toString()`で自分の関数を出力できるので、必要になる可能性がある場合、Bunはそのテキストを残しておく必要があります。
+
+`checkout.toString()`を呼ぶ行を1行追加して、もう一度ビルドしてみました。すると`checkout`の全文が、型が取り除かれた状態でexeの中に戻っていました。アプリのもう一方の関数は消えたままでした。
+
+AOTビルドを配布していて、これが気になる場合は、次のフラグがあります。
+
+```bash
+bun compile --no-compile-function-source app.ts
+```
+
+このフラグを付けるとテキストは消え、`checkout.toString()`は`[native code]`を返しました。文字列は残ったままで、`--obfuscate`を付けても残りました。なので、どちらの種類のビルドにも秘密情報は絶対に入れないでください。
+
+### イメージを見つける
+
+Windowsでは、AOTビルドに`.bun`セクションはありません。`.bundata`セクション、次に`.buncode`、その後にもう1つの`.bundata`があります。この中にあるコンパイル済みプログラムはAOTイメージと呼ばれ、マジックバイト`BUNAOT01`で始まります。
+
+このバイト列を検索するのは罠です。Bun自体のコードにも含まれていて、イメージがまったくないJavaScriptビルドでも24件ヒットしました。そのためunbunedは、モジュールグラフが持っているイメージへのポインタをたどり、それが失敗した場合にだけ検索にフォールバックします。
+
+これはWindows版のClaude Code 2.1.358の結果です。
+
+```text
+Container: pe (.bundata section, 236554277 bytes at offset 91975680)
+Executable: 328540832 bytes
+AOT image: BUNAOT01 format 6, 229605376 bytes at offset 91992064 (found by graph pointer)
+Machine code: 169685108 bytes at image offset 59916288
+Compiled functions: 326579
+Strings: 113330 identifiers, 62544 string words, 79541 coded texts
+Obfuscated: function names and source positions are left out of the image
+```
+
+文字列はプレフィックス符号で圧縮されているため、ファイルに`strings`をかけても多くを取りこぼすことがあります。unbunedはそれをデコードして、すべてを`strings.txt`に書き出します。初めて見るバイナリなら、私はまずこのファイルを開きます。
+
+### 機械語をJavaScriptに戻す
+
+`--lift`はさらに踏み込みます。機械語をデコードし、制御フローを解析し、Bunのエンジンへの呼び出しを認識して、全体を読めるJavaScriptとして書き出します。x86-64とARM64のデコーダを自前で持っているので、やはり何もインストールする必要はありません。
+
+これは私が書いた小さな関数です。
+
+```ts
+function unlock(door: Door, code: string): string {
+  if (!door.locked) {
+    return "already open";
+  }
+  if (code === "opensesame") {
+    door.locked = false;
+    return "welcome in";
+  }
+  door.tries = door.tries + 1;
+  if (door.tries > 3) {
+    return "alarm";
+  }
+  return "wrong code";
+}
+```
+
+そして、unbunedが機械語から復元したのがこれです。
+
+```js
+function unlock(a0, a1) {
+  if (!(a0._14 & 1)) {
+    return "already open";
+  }
+  const t1 = a1 === "opensesame";
+  if (!t1) {
+    t1._14 = false;
+    return "welcome in";
+  }
+  t1._18 = t1._18 + 1 - (t1._18 >>> 53);
+  return t1._18 + 1 - (t1._18 >>> 53) <= 3 ? "wrong code" : "alarm";
+}
+```
+
+何をしている関数かはすぐに分かります。パスワードも、メッセージも、3回という試行回数の上限もすべて残っています。`_14`は`locked`で、`_18`は`tries`です。このケースでは、イメージからそれらのフィールド名が取れなかったためです。
+
+間違いも2つあります。`opensesame`の判定が反転していて、`a0`に書き込むべきところで`t1`に書き込んでいます。だから私は、この出力を読むための補助と呼んでいます。実行することはできませんし、重要な部分は機械語と突き合わせて確認してください。
+
+Bunはコードの移動も行います。このテストの最初のバージョンでは、コンパイラが`unlock`を呼び出し元のコードにコピーしていたため、独立した関数として出力に現れませんでした。
+
+Claude Code全体では、16スレッドのCPUを使い、564秒で326,579個の関数をリフトして、失敗はゼロでした。これは、すべての関数で出力が得られたという意味でしかありません。すべてが正しいという意味ではありません。787個を除くすべての関数は、由来するソースモジュールに配置できました。
+
+### まだできないこと
+
+- Bunはバージョンによってイメージ形式を変えます。リフトが動くのはformat 6で、Bun 1.5.0はformat 8を書き出します。1.5.0の小さなビルドでは`--inspect`と文字列の抽出は動きましたが、`--lift`はエラーで停止しました。
+- 難読化されたビルドではほとんどの関数名が省かれているので、`f2041`のような名前になります。
+- 主に非常に大きな関数で、一部のジャンプが`goto`コメントのまま残ります。
+- ワーカー1つにつき約600 MBのメモリが必要です。マシンのスペックが低い場合は`-j 4`を使ってください。
+
+今すぐ自分のコードでリフターを試したい場合は、まだformat 6を書き出すBunのcanaryを使ってください。上の例では`bun@1.4.5-canary.20261211.1`を使いました。
+
 ## 試してみる
 
 ```bash
@@ -204,6 +331,7 @@ cd unbuned
 python unbuned.py app.exe            # the merged JavaScript
 python unbuned.py app.exe --inspect  # what is inside, without writing anything
 python unbuned.py app.exe --all      # modules, original sources, assets and bytecode
+python unbuned.py app.exe --lift     # machine code back to JavaScript for AOT builds
 ```
 
 Droidに `--all` を使うと、約4.5秒で6,000個以上のファイルが書き出されます。
