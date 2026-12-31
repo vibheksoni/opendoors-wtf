@@ -34,11 +34,11 @@ The `ollama serve` command tells you the service is already running as soon as O
 
 I searched for machines exposing port 11434 with the query `"Ollama is running" && port="11434"`. That signature works because the root endpoint of a default Ollama install returns exactly that string so it is a reliable way to find live instances.
 
-<Image src={step1Img} alt="FOFA.info search query showing port 11434 search" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={step1Img} alt="FOFA.info search query showing port 11434 search" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 The search returned **65,766 exposed hosts**.
 
-<Image src={step2Img} alt="FOFA.info search results displaying 65,766 exposed Ollama instances" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={step2Img} alt="FOFA.info search results displaying 65,766 exposed Ollama instances" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 - Open port 11434 was reachable on every one of them
 - I could read models and send requests to their GPUs

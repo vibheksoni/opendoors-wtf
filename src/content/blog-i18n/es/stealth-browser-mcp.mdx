@@ -23,7 +23,7 @@ La idea era simple. En vez de un navegador de pruebas que se anuncia solo querí
 
 Pensé que a unas cuantas personas les pasaría lo mismo. Ahora tiene cerca de 3.000 estrellas y 390 forks y 9 personas que nunca he conocido han tenido pull requests aceptados en él. Este post es cómo funciona y qué aprendí construyéndolo.
 
-<Image src={architecture} alt="Diagrama donde un agente de IA habla con el servidor FastMCP de stealth-browser-mcp por stdio JSON-RPC, que maneja un Chrome real por CDP, con los" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={architecture} alt="Diagrama donde un agente de IA habla con el servidor FastMCP de stealth-browser-mcp por stdio JSON-RPC, que maneja un Chrome real por CDP, con los" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 ## Cómo encaja todo
 
@@ -82,7 +82,7 @@ Dado un selector CSS el servidor saca el elemento con sus estilos calculados, su
 
 El clon del hero de [Augment Code](https://www.augmentcode.com/) es la mejor demostración. Todo fue un mensaje a Claude para que lanzara un navegador, fuera al sitio y clonara el hero. Extrajo el elemento y volvió con una recreación funcional con comportamiento responsive en unos dos minutos.
 
-<Image src={heroClone} alt="Captura del hero de Augment Code reconstruido como clon, con el titular, el diseño y los estilos originales reproducidos en HTML" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={heroClone} alt="Captura del hero de Augment Code reconstruido como clon, con el titular, el diseño y los estilos originales reproducidos en HTML" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 ### Bindings de página
 

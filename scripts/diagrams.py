@@ -30,7 +30,7 @@ class Svg:
         self.title = title
         self.parts = []
 
-    def rect(self, x, y, w, h, fill=PANEL, stroke=BORDER, rx=10, sw=1.5):
+    def rect(self, x, y, w, h, fill=PANEL, stroke=BORDER, rx=3, sw=1.5):
         """Draw a rounded panel."""
         self.parts.append(
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"/>'

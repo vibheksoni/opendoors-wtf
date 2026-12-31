@@ -10,7 +10,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { buildBreadcrumbJsonLd, buildWebSiteJsonLd } from '../utils/jsonLd';
 import { countTags, sortPosts } from '../utils/posts';
 import { toSlug, toTitle } from '../utils/tags';
-import pfp from '../assets/vibhek-soni.jpg';
+import pfp from '../assets/vibhek-soni.png';
 
 const posts = sortPosts(await getCollection('blog'));
 const allTags = countTags(posts);
@@ -40,7 +40,7 @@ const withBase = (path: string) => {
 			<section class="hero">
 				<div class="hero-content">
 					<div class="avatar-container">
-						<Image src={pfp} alt="Vibhek Soni" width={320} height={320} class="avatar" loading="eager" fetchpriority="high" />
+						<Image src={pfp} alt="Vibhek Soni" width={400} height={500} class="avatar" loading="eager" fetchpriority="high" />
 					</div>
 					<div class="intro-text">
 						<h1>Hey, I'm Vibhek.</h1>
@@ -146,12 +146,11 @@ const withBase = (path: string) => {
 
 	.avatar {
 		display: block;
-		width: 160px;
-		height: 160px;
-		border-radius: 50%;
+		width: 200px;
+		height: 250px;
+		border-radius: var(--radius-md);
 		border: 1px solid var(--border-hover);
 		object-fit: cover;
-		object-position: 50% 30%;
 	}
 
 	.intro-text h1 {
@@ -180,7 +179,7 @@ const withBase = (path: string) => {
 		height: 100%;
 		padding: 1rem 1.25rem;
 		border: 1px solid var(--border-subtle);
-		border-radius: 12px;
+		border-radius: var(--radius-md);
 		text-decoration: none;
 		transition: border-color 0.2s ease;
 	}
@@ -222,14 +221,9 @@ const withBase = (path: string) => {
 			gap: 1.5rem;
 		}
 
-		.avatar-container {
-			width: 80px;
-			height: 80px;
-		}
-
 		.avatar {
-			width: 80px;
-			height: 80px;
+			width: 128px;
+			height: 160px;
 		}
 	}
 
@@ -254,6 +248,7 @@ const withBase = (path: string) => {
 		justify-content: center;
 		padding: 0.75rem 1.5rem;
 		background: transparent; /* Transparent background */
+		border-bottom: none;
 		color: #fff;
 		text-decoration: none;
 		font-weight: 600;
@@ -267,8 +262,9 @@ const withBase = (path: string) => {
 	.cta::after {
 		content: '';
 		position: absolute;
-		width: 12px;
-		height: 12px;
+		box-sizing: border-box;
+		width: 14px;
+		height: 14px;
 		border: 2px solid transparent;
 		transition: all 0.3s ease;
 	}
@@ -318,6 +314,7 @@ const withBase = (path: string) => {
 
 	.cta.ghost:hover {
 		color: #fff;
+		background: rgba(255, 255, 255, 0.04);
 	}
 
 	.cta.ghost:hover::before,
@@ -340,11 +337,11 @@ const withBase = (path: string) => {
 		width: 100%;
 		height: 100%;
 		border: 1px solid var(--border-subtle);
-		border-radius: 8px;
+		border-radius: var(--radius-md);
 		padding: 2rem;
 		text-decoration: none;
 		color: inherit;
-		background: rgba(10, 10, 10, 0.6);
+		background: #0d0d10;
 		position: relative;
 		overflow: hidden;
 		transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
@@ -352,9 +349,8 @@ const withBase = (path: string) => {
 
 	.latest .card:hover {
 		transform: translateY(-4px);
-		border-color: var(--accent); /* Orange border on hover */
-		background: rgba(15, 15, 15, 0.9);
-		box-shadow: 0 10px 30px -10px rgba(249, 115, 22, 0.15); /* Orange glow */
+		border-color: rgba(255, 255, 255, 0.28);
+		background: #141418;
 	}
 
 	.latest .card h3 {
@@ -362,10 +358,6 @@ const withBase = (path: string) => {
 		font-size: 1.5rem;
 		color: #fff;
 		transition: color 0.2s;
-	}
-
-	.latest .card:hover h3 {
-		color: var(--accent);
 	}
 
 	.latest .card p {

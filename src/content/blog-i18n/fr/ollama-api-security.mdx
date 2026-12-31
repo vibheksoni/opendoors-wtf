@@ -36,11 +36,11 @@ La commande `ollama serve` vous montre que le service tourne déjà dès qu’Ol
 
 J’ai cherché les machines avec le port 11434 ouvert avec la requête `"Ollama is running" && port="11434"`. Cette signature fonctionne parce que la racine d’une installation standard d’Ollama renvoie exactement ce texte, ce qui en fait un moyen fiable de trouver des instances vivantes.
 
-<Image src={step1Img} alt="Requête FOFA.info sur le port 11434" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={step1Img} alt="Requête FOFA.info sur le port 11434" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 La recherche a renvoyé **65 766 hôtes exposés**.
 
-<Image src={step2Img} alt="Résultats FOFA.info affichant 65 766 instances Ollama exposées" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={step2Img} alt="Résultats FOFA.info affichant 65 766 instances Ollama exposées" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 - Le port 11434 était joignable sur toutes
 - Je pouvais lire des modèles et envoyer des requêtes à leurs GPU

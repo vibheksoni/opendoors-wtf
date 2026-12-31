@@ -34,11 +34,11 @@ So I went looking with **FOFA**, a cyberspace search engine.
 
 I searched for machines exposing port 1234 with a signature specific to LM Studio's server response. The query I used was: `port="1234" && body="LM Studio"`.
 
-<Image src={step1Img} alt="FOFA.info search query showing port 1234 search for LM Studio" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={step1Img} alt="FOFA.info search query showing port 1234 search for LM Studio" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 I found **over 3,000 exposed hosts**.
 
-<Image src={step2Img} alt="FOFA.info search results displaying over 3,000 exposed LM Studio instances" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={step2Img} alt="FOFA.info search results displaying over 3,000 exposed LM Studio instances" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 These are not empty servers. They are working API endpoints that answer prompts.
 

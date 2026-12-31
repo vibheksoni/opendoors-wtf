@@ -7,11 +7,12 @@ import Header from '../../components/Header.astro';
 import { siteConfig } from '../../config/site';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 import { buildBlogJsonLd, buildBreadcrumbJsonLd } from '../../utils/jsonLd';
-import { collectTags, postUrl, sortPosts } from '../../utils/posts';
-import { toTitle } from '../../utils/tags';
+import { countTags, postUrl, sortPosts } from '../../utils/posts';
+import { toSlug, toTitle } from '../../utils/tags';
 
 const posts = sortPosts(await getCollection('blog'));
-const tags = collectTags(posts);
+const allTags = countTags(posts);
+const tags = allTags.filter(({ count }) => count > 1);
 const jsonLd = [
 	buildBreadcrumbJsonLd([
 		{ name: 'Home', url: Astro.site?.toString() ?? siteConfig.site },
@@ -46,226 +47,224 @@ const withBase = (path: string) => {
 	<head>
 		<BaseHead title="Blog" description={description} alternates={alternates} jsonLd={jsonLd} />
 		<style>
-			main {
-				width: 960px;
-				max-width: 100%;
-			}
-
-			/* Filter Bar */
-			main h1 {
-				margin: 0 0 1.5rem;
-			}
-
-			.filter-container {
-				position: relative;
+			.page-head {
 				display: flex;
-				align-items: center;
-				margin-bottom: 3rem;
-				width: 100%;
+				align-items: baseline;
+				justify-content: space-between;
+				gap: 1rem;
+				margin-bottom: 1.25rem;
+			}
+
+			main h1 {
+				margin: 0;
+				font-size: clamp(2rem, 4vw, 2.75rem);
+				letter-spacing: -0.02em;
+			}
+
+			.all-topics {
+				font-size: 0.95rem;
+			}
+
+			/* Cells share one hairline: the gap shows the container color */
+			.filter-bar,
+			.card-tags {
+				display: grid;
+				gap: 1px;
+				background: #2a2a30;
 			}
 
 			.filter-bar {
-				display: flex;
-				flex-wrap: nowrap;
-				overflow-x: auto;
-				gap: 0.75rem;
-				padding: 0.5rem 0.25rem 1rem;
-				width: 100%;
-				-webkit-overflow-scrolling: touch;
-				scrollbar-width: none; /* Firefox */
-				-ms-overflow-style: none; /* IE 10+ */
-				mask-image: linear-gradient(to right, transparent, black 2%, black 98%, transparent);
-				-webkit-mask-image: linear-gradient(to right, transparent, black 2%, black 98%, transparent);
+				grid-template-columns: repeat(4, minmax(0, 1fr));
+				margin-bottom: 2rem;
+				border: 1px solid #2a2a30;
+				border-radius: var(--radius-md);
+				overflow: hidden;
 			}
 
-			.scroll-btn {
-				position: absolute;
-				top: 40%;
-				transform: translateY(-50%);
-				z-index: 20;
-				background: rgba(5, 5, 5, 0.9);
-				border: 1px solid var(--border-subtle);
-				border-radius: 50%;
-				width: 32px;
-				height: 32px;
+			/* Name on the left 80%, post count on the right 20% */
+			.filter-tag {
+				display: grid;
+				grid-template-columns: 4fr 1fr;
+				align-items: stretch;
+				margin: 0;
+				padding: 0;
+				border: none;
+				background: #0d0d10;
+				color: #d4d4d8;
+				font: inherit;
+				font-size: 0.92rem;
+				line-height: 1.3;
+				text-align: left;
+				cursor: pointer;
+				transition: background 0.15s, color 0.15s;
+			}
+
+			.filter-tag span {
 				display: flex;
 				align-items: center;
+				padding: 0.65rem 0.6rem;
+			}
+
+			.filter-tag .num {
 				justify-content: center;
-				cursor: pointer;
+				padding: 0.65rem 0;
+				border-left: 1px solid #2a2a30;
+				background: #15151a;
 				color: var(--text-muted);
-				transition: all 0.2s;
-				opacity: 0;
-				pointer-events: none;
-			}
-
-			.scroll-btn.visible {
-				opacity: 1;
-				pointer-events: auto;
-			}
-
-			.scroll-btn:hover {
-				color: #fff;
-				border-color: var(--accent);
-				background: rgba(255, 255, 255, 0.05);
-			}
-
-			.scroll-btn.left { left: 0; }
-			.scroll-btn.right { right: 0; }
-
-			@media (pointer: coarse) {
-				.scroll-btn { display: none; }
-			}
-
-			.filter-bar::-webkit-scrollbar {
-				display: none; /* Chrome/Safari */
-			}
-
-			.filter-tag {
-				flex: 0 0 auto;
-				display: inline-block;
-				padding: 0.4rem 0.85rem;
-				font-size: 0.85rem;
-				color: var(--text-muted);
-				text-decoration: none;
-				transition: all 0.2s;
-				text-transform: uppercase;
-				letter-spacing: 0.05em;
-				font-weight: 500;
-				position: relative;
-				cursor: pointer;
-				background: rgba(255, 255, 255, 0.03);
-				border: 1px solid var(--border-subtle);
-				border-radius: 999px; /* Pill shape */
-			}
-
-			/* Remove underline animation, switching to pill style */
-			.filter-tag::after {
-				display: none;
 			}
 
 			.filter-tag:hover {
+				background: #1a1a20;
 				color: #fff;
-				background: rgba(255, 255, 255, 0.08);
-				border-color: var(--border-hover);
 			}
 
-			/* Active state */
 			.filter-tag.active {
-				background: rgba(249, 115, 22, 0.15);
-				color: var(--accent);
-				border-color: var(--accent);
-				box-shadow: 0 0 15px -5px rgba(249, 115, 22, 0.3);
+				background: var(--accent);
+				color: #0a0a0c;
+				font-weight: 700;
 			}
 
-			/* Blog Grid */
+			.filter-tag.active .num {
+				border-left-color: rgba(0, 0, 0, 0.25);
+				background: rgba(0, 0, 0, 0.12);
+				color: #0a0a0c;
+			}
+
+			.filter-tag:focus-visible,
+			.card-tags a:focus-visible {
+				outline: 2px solid #fff;
+				outline-offset: -2px;
+			}
+
 			ul {
 				display: grid;
-				grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-				gap: 2rem;
-				list-style-type: none;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 1rem;
+				list-style: none;
 				margin: 0;
 				padding: 0;
 			}
 
-			li {
-				transition: all 0.3s ease;
+			.post-item {
+				position: relative;
+				display: flex;
+				flex-direction: column;
+				border: 1px solid #2a2a30;
+				border-radius: var(--radius-md);
+				background: #0d0d10;
+				overflow: hidden;
+				transition: border-color 0.2s, background 0.2s, opacity 0.3s;
 			}
 
-			/* Hidden state for filtering */
-			li.hidden {
+			.post-item:hover {
+				border-color: rgba(255, 255, 255, 0.28);
+				background: #121216;
+			}
+
+			.post-item.hidden {
 				display: none;
 			}
 
-			.post-link {
-				display: flex;
-				flex-direction: column;
-				justify-content: center;
-				height: 100%;
-				min-height: 180px;
-				padding: 2rem;
-				border-radius: 8px; /* Tech radius */
-				background: rgba(10, 10, 10, 0.6);
-				border: 1px solid var(--border-subtle);
-				text-decoration: none;
-				position: relative;
-				overflow: hidden;
-				transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-			}
-
-			.post-link:hover {
-				background: rgba(15, 15, 15, 0.9);
-				border-color: var(--accent); /* Orange border on hover */
-				transform: translateY(-4px);
-				box-shadow: 0 10px 30px -10px rgba(249, 115, 22, 0.15); /* Orange glow */
-			}
-
-			.post-link:hover .title {
-				color: var(--accent);
-			}
-
-			.title {
-				margin: 0 0 0.75rem 0;
-				color: #fff;
-				font-size: 1.5rem;
-				line-height: 1.2;
-				font-weight: 700;
-				letter-spacing: -0.02em;
-				transition: color 0.2s;
+			.card-body {
+				flex: 1;
+				padding: 1rem 1.25rem 1.1rem;
 			}
 
 			.date {
-				margin: 0;
+				margin: 0 0 0.4rem;
 				color: var(--text-muted);
 				font-size: 0.85rem;
-				font-family: var(--font-mono);
-				opacity: 0.7;
+			}
+
+			.title {
+				margin: 0;
+				font-size: 1.2rem;
+				line-height: 1.3;
+				letter-spacing: -0.01em;
+			}
+
+			.title a {
+				color: #fff;
+				border: none;
+			}
+
+			/* The title link covers the whole card, tag links sit above it */
+			.title a::after {
+				content: "";
+				position: absolute;
+				inset: 0;
+			}
+
+			.card-tags {
+				position: relative;
+				z-index: 1;
+				grid-auto-flow: column;
+				grid-auto-columns: minmax(0, 1fr);
+				border-top: 1px solid #2a2a30;
+			}
+
+			.card-tags a {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				padding: 0.45rem 0.4rem;
+				border: none;
+				background: #0a0a0c;
+				color: #c4c4cc;
+				font-size: 0.85rem;
+				line-height: 1.3;
+				text-align: center;
+				transition: background 0.15s, color 0.15s;
+			}
+
+			.card-tags a:hover {
+				background: #22160d;
+				color: var(--accent);
 			}
 
 			@media (max-width: 720px) {
 				ul {
 					grid-template-columns: 1fr;
-					gap: 1.5rem;
 				}
-				.title {
-					font-size: 1.25rem;
+
+				.filter-bar {
+					grid-template-columns: repeat(2, minmax(0, 1fr));
 				}
-			}
 
-			.card-tags {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 0.5rem;
-				margin-top: 1rem;
-			}
+				.filter-tag {
+					font-size: 0.85rem;
+				}
 
-			.card-tag {
-				font-size: 0.75rem;
-				color: var(--accent);
-				background: rgba(249, 115, 22, 0.1);
-				padding: 0.15rem 0.5rem;
-				border-radius: 4px;
-				font-family: var(--font-mono);
-				letter-spacing: -0.02em;
+				.filter-tag span {
+					padding: 0.5rem 0.6rem;
+				}
+
+				.filter-tag .num {
+					padding: 0.5rem 0;
+				}
+
+				.card-tags {
+					grid-auto-columns: auto;
+				}
+
+				.card-tags a {
+					font-size: 0.8rem;
+				}
 			}
 		</style>
 	</head>
 	<body>
 		<Header />
 		<main>
-			<h1>All posts</h1>
-			<div class="filter-container">
-				<button class="scroll-btn left" aria-label="Scroll left">
-					<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
-				</button>
-				<div class="filter-bar">
-					<button class="filter-tag active" data-tag="all">All</button>
-					{tags.map((tag) => (
-						<button class="filter-tag" data-tag={tag}>{toTitle(tag)}</button>
-					))}
-				</div>
-				<button class="scroll-btn right" aria-label="Scroll right">
-					<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
-				</button>
+			<div class="page-head">
+				<h1>All posts</h1>
+				<a class="all-topics" href={withBase('/tags/')}>See all {allTags.length} topics</a>
+			</div>
+			<div class="filter-bar">
+				<button class="filter-tag active" data-tag="all" aria-pressed="true"><span>All</span><span class="num">{posts.length}</span></button>
+				{tags.map(({ tag, count }) => (
+					<button class="filter-tag" data-tag={tag} aria-pressed="false"><span>{toTitle(tag)}</span><span class="num">{count}</span></button>
+				))}
 			</div>
 
 			<section>
@@ -273,19 +272,21 @@ const withBase = (path: string) => {
 					{
 						posts.map((post) => (
 							<li class="post-item" data-tags={post.data.tags ? post.data.tags.join(',') : ''}>
-								<a href={withBase(`/blog/${post.id}/`)} class="post-link">
-									<h4 class="title">{post.data.title}</h4>
+								<div class="card-body">
 									<p class="date">
 										<FormattedDate date={post.data.pubDate} />
 									</p>
-									{post.data.tags && post.data.tags.length > 0 && (
-										<div class="card-tags">
-											{post.data.tags.slice(0, 3).map((tag) => (
-												<span class="card-tag">#{tag}</span>
-											))}
-										</div>
-									)}
-								</a>
+									<h2 class="title">
+										<a href={withBase(`/blog/${post.id}/`)}>{post.data.title}</a>
+									</h2>
+								</div>
+								{post.data.tags.length > 0 && (
+									<div class="card-tags">
+										{post.data.tags.slice(0, 3).map((tag) => (
+											<a href={withBase(`/tags/${toSlug(tag)}/`)}>{toTitle(tag)}</a>
+										))}
+									</div>
+								)}
 							</li>
 						))
 					}
@@ -297,7 +298,7 @@ const withBase = (path: string) => {
 		<script>
 			// Client-side filtering logic
 			document.addEventListener('DOMContentLoaded', () => {
-				const filterButtons = document.querySelectorAll('.filter-tag');
+				const filterButtons = document.querySelectorAll('button.filter-tag');
 				const posts = document.querySelectorAll('.post-item');
 
 				filterButtons.forEach(button => {
@@ -305,8 +306,12 @@ const withBase = (path: string) => {
 						const selectedTag = button.getAttribute('data-tag');
 
 						// Update active state
-						filterButtons.forEach(btn => btn.classList.remove('active'));
+						filterButtons.forEach(btn => {
+							btn.classList.remove('active');
+							btn.setAttribute('aria-pressed', 'false');
+						});
 						button.classList.add('active');
+						button.setAttribute('aria-pressed', 'true');
 
 						// Filter posts
 						posts.forEach(post => {
@@ -326,42 +331,6 @@ const withBase = (path: string) => {
 					});
 				});
 
-				// Scroll logic
-				const filterBar = document.querySelector('.filter-bar');
-				const leftBtn = document.querySelector('.scroll-btn.left');
-				const rightBtn = document.querySelector('.scroll-btn.right');
-
-				if (filterBar && leftBtn && rightBtn) {
-					const updateButtons = () => {
-						const { scrollLeft, scrollWidth, clientWidth } = filterBar;
-
-						if (scrollLeft > 10) {
-							leftBtn.classList.add('visible');
-						} else {
-							leftBtn.classList.remove('visible');
-						}
-
-						// Use Math.ceil to handle subpixel rendering
-						if (Math.ceil(scrollLeft + clientWidth) < scrollWidth - 10) {
-							rightBtn.classList.add('visible');
-						} else {
-							rightBtn.classList.remove('visible');
-						}
-					};
-
-					leftBtn.addEventListener('click', () => {
-						filterBar.scrollBy({ left: -300, behavior: 'smooth' });
-					});
-
-					rightBtn.addEventListener('click', () => {
-						filterBar.scrollBy({ left: 300, behavior: 'smooth' });
-					});
-
-					filterBar.addEventListener('scroll', updateButtons, { passive: true });
-					window.addEventListener('resize', updateButtons);
-					// Initial check after layout
-					setTimeout(updateButtons, 100);
-				}
 			});
 		</script>
 	</body>

@@ -32,11 +32,11 @@ Bevor ich in den Code eingestiegen bin, wollte ich wissen, ob jemand diese gefä
 
 Ich habe auf **FOFA** nach eindeutigen Signaturen dieser Web UIs gesucht.
 
-<Image src={step1Img} alt="FOFA.info-Suchanfrage, die exponierte Claude Code Web UI-Instanzen findet" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={step1Img} alt="FOFA.info-Suchanfrage, die exponierte Claude Code Web UI-Instanzen findet" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 Ich habe **83 exponierte Instanzen** gefunden. Das sind 83 Maschinen mit unauthentifiziertem Remote-Shell-Zugriff mitten im offenen Internet.
 
-<Image src={step2Img} alt="FOFA-Ergebnisse mit 83 exponierten Instanzen" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={step2Img} alt="FOFA-Ergebnisse mit 83 exponierten Instanzen" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 ### 1. Ausführung in beliebigen Pfaden (der `/projects`-Override)
 Am schlimmsten war, wie das Backend entschied, *wo* Claude läuft. Indem ich die Anfrage an den `/projects`-Endpoint abgefangen habe, konnte ich das Zielverzeichnis auf einen beliebigen Wert setzen.

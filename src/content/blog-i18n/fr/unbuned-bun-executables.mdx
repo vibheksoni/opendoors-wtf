@@ -50,7 +50,7 @@ Les deux sont disponibles dans Bun 1.5 et vous en choisissez un selon la command
 
 `bun compile` est le raccourci de `bun build --compile --aot`. AOT signifie « ahead of time » (compilation à l'avance) et [Bun le présente encore comme expérimental](https://bun.com/docs/compiler/aot). Si vous voulez le build JavaScript avec la nouvelle commande, vous pouvez lancer `bun compile --no-aot`. Le build AOT embarque toujours un interpréteur pour des choses comme `eval`, où le code n'apparaît qu'à l'exécution.
 
-<Image src={buildKinds} alt="Schéma des deux builds de Bun. bun build --compile stocke un bundle JavaScript dans la section .bun. bun compile stocke une image BUNAOT01 de code machine répartie sur les sections .bundata et .buncode." style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={buildKinds} alt="Schéma des deux builds de Bun. bun build --compile stocke un bundle JavaScript dans la section .bun. bun compile stocke une image BUNAOT01 de code machine répartie sur les sections .bundata et .buncode." style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 Les étapes 1 à 4 ci-dessous concernent le build JavaScript. Le build en code machine a ensuite sa propre section.
 
@@ -80,7 +80,7 @@ C'est la partie qui a rendu possibles les vrais noms de fichiers. Bun ne se cont
 
 Les 16 derniers octets de la section sont un marqueur littéral :
 
-<Image src={sectionLayout} alt="Schéma de la section .bun montrant l’en-tête de longueur, les modules JavaScript, les données embarquées, puis la table de fichiers, la structure" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={sectionLayout} alt="Schéma de la section .bun montrant l’en-tête de longueur, les modules JavaScript, les données embarquées, puis la table de fichiers, la structure" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 ```text
 \n---- Bun! ----\n
@@ -120,7 +120,7 @@ Entry point: B:/~BUN/root/droid
 Graph loaders: 623 jsx, 43 binary, 40 file
 ```
 
-<Image src={droidModules} alt="Explorateur Windows montrant le dossier des modules droid écrit par unbuned, avec des fichiers nommés de 0000-chunk-m0vzr57a.js à" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={droidModules} alt="Explorateur Windows montrant le dossier des modules droid écrit par unbuned, avec des fichiers nommés de 0000-chunk-m0vzr57a.js à" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 Le graphe ne peut pas vous donner les noms que Bun a déjà jetés. Au moment où il écrit la table, les chunks sont déjà hashés en quelque chose comme `chunk-9fxe9jf7.js`, et c'est donc ce que vous obtenez. unbuned rapporte ce que le compilateur a enregistré et ne prétend pas en savoir plus.
 

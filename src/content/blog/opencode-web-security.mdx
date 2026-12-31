@@ -33,11 +33,11 @@ The web UI can run commands and edit files and it reaches a shell. That is the p
 
 I checked whether this was already happening in the wild with **FOFA** and the query `title="OpenCode"`.
 
-<Image src={step1Img} alt="FOFA.info search query for OpenCode instances" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={step1Img} alt="FOFA.info search query for OpenCode instances" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 I found **32 exposed hosts** immediately.
 
-<Image src={step2Img} alt="FOFA results showing 32 exposed OpenCode web instances" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={step2Img} alt="FOFA results showing 32 exposed OpenCode web instances" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 Thirty two sounds small for a search engine result and it is not. That is 32 development environments reachable from the open internet. OpenCode is easy to customise so a build that changes the title will not show up here at all.
 

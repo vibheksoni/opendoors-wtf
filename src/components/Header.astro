@@ -85,15 +85,12 @@ const withBase = (path: string) => {
 		align-items: center;
 		justify-content: space-between;
 		padding: 0.5rem 0.75rem;
-		background: rgba(5, 5, 5, 0.85); /* Darker tech background */
+		background: rgba(10, 10, 12, 0.88); /* Darker tech background */
 		backdrop-filter: blur(12px);
 		-webkit-backdrop-filter: blur(12px);
-		border: 1px solid var(--border-subtle);
-		border-top: 1px solid rgba(255, 255, 255, 0.15); /* Top metallic highlight */
-		border-radius: 9999px; /* Pill/Oval shape */
-		box-shadow:
-			0 4px 20px -1px rgba(0, 0, 0, 0.3),
-			0 1px 0 0 rgba(255, 255, 255, 0.05) inset; /* Inner sheen */
+		border: 1px solid rgba(255, 255, 255, 0.14);
+		border-radius: var(--radius-md);
+		box-shadow: 0 4px 20px -1px rgba(0, 0, 0, 0.3);
 	}
 
 	.logo-container {
@@ -130,7 +127,7 @@ const withBase = (path: string) => {
 		font-size: 0.9rem;
 		color: #94a3b8;
 		text-decoration: none;
-		border-radius: 6px;
+		border-radius: 2px;
 		transition: all 0.2s ease;
 		font-weight: 500;
 		letter-spacing: -0.01em;
@@ -155,7 +152,7 @@ const withBase = (path: string) => {
 		width: 32px;
 		height: 32px;
 		color: #94a3b8;
-		border-radius: 4px; /* Square icons */
+		border-radius: 2px;
 		transition: all 0.2s ease;
 	}
 

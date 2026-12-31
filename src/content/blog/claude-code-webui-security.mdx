@@ -30,11 +30,11 @@ Before diving into the code, I wanted to see if anyone was actually running thes
 
 I ran a search on **FOFA** for unique signatures associated with these Web UIs.
 
-<Image src={step1Img} alt="FOFA.info search query finding exposed Claude Code Web UI instances" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={step1Img} alt="FOFA.info search query finding exposed Claude Code Web UI instances" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 I found **83 exposed instances**. That is 83 machines with unauthenticated remote shell access sitting on the open internet.
 
-<Image src={step2Img} alt="FOFA results showing 83 exposed instances" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={step2Img} alt="FOFA results showing 83 exposed instances" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 ### 1. Arbitrary Path Execution (The `/projects` Override)
 The worst one was how the backend decided *where* to run Claude. By intercepting the request to the `/projects` endpoint I could set the target directory to anything I wanted.

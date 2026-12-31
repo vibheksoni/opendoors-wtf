@@ -23,7 +23,7 @@ import heroClone from '../../../assets/stealth-browser/augment-hero-clone.png';
 
 同じ問題を抱えている人は少しはいるだろうと思っていました。今は 3,000 に近いスターと 390 のフォークがあり、一度も会ったことのない 9 人のプルリクエストが取り込まれています。この記事は、どう動いているかと、作る中で何を学んだかの話です。
 
-<Image src={architecture} alt="AI エージェントが stdio JSON-RPC で stealth-browser-mcp の FastMCP サーバーと話し、そのサーバーが CDP で本物の Chrome を動かす図。下に stdout guard、信頼できる入力、ネットワークツール、要素クローンのモジュールが並ぶ。" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={architecture} alt="AI エージェントが stdio JSON-RPC で stealth-browser-mcp の FastMCP サーバーと話し、そのサーバーが CDP で本物の Chrome を動かす図。下に stdout guard、信頼できる入力、ネットワークツール、要素クローンのモジュールが並ぶ。" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 ## どう組み合わさっているか
 
@@ -82,7 +82,7 @@ CSS セレクタを渡すと、サーバーは計算済みスタイル、DOM 構
 
 [Augment Code](https://www.augmentcode.com/) の hero クローンが一番の実例です。全部が Claude へのひとつのメッセージでした。ブラウザを起動し、サイトへ行き、hero をクローンする。要素を抽出し、2 分ほどでレスポンシブな再現を返してきました。
 
-<Image src={heroClone} alt="Augment Code の hero をクローンとして作り直したスクリーンショット。元の見出し、レイアウト、スタイルが HTML で再現されている" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={heroClone} alt="Augment Code の hero をクローンとして作り直したスクリーンショット。元の見出し、レイアウト、スタイルが HTML で再現されている" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 ### ページバインディング
 

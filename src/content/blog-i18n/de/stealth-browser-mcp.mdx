@@ -23,7 +23,7 @@ Die Idee war einfach. Statt eines Testbrowsers der sich selbst verrät sollte me
 
 Ich dachte ein paar Leute hätten dasselbe Problem. Heute sind es knapp 3.000 Sterne und 390 Forks und 9 Leute die ich nie getroffen habe, haben Pull Requests darin untergebracht. Dieser Beitrag erklärt wie es funktioniert und was ich beim Bauen gelernt habe.
 
-<Image src={architecture} alt="Diagramm: ein KI-Agent spricht über stdio JSON-RPC mit dem FastMCP-Server von stealth-browser-mcp, der ein echtes Chrome über CDP steuert." style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={architecture} alt="Diagramm: ein KI-Agent spricht über stdio JSON-RPC mit dem FastMCP-Server von stealth-browser-mcp, der ein echtes Chrome über CDP steuert." style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 ## Wie es zusammenspielt
 
@@ -82,7 +82,7 @@ Mit einem CSS-Selektor holt der Server das Element mit berechneten Styles, DOM-S
 
 Der Hero-Klon von [Augment Code](https://www.augmentcode.com/) ist die beste Demo. Das Ganze war eine Nachricht an Claude: Browser starten, zur Seite gehen, den Hero klonen. Es hat das Element extrahiert und kam in etwa zwei Minuten mit einem funktionierenden responsiven Nachbau zurück.
 
-<Image src={heroClone} alt="Screenshot des nachgebauten Hero-Bereichs von Augment Code mit originaler Überschrift, Layout und Styles in HTML" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={heroClone} alt="Screenshot des nachgebauten Hero-Bereichs von Augment Code mit originaler Überschrift, Layout und Styles in HTML" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 ### Seiten-Bindings
 

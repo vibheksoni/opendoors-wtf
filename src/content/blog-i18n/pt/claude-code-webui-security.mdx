@@ -32,11 +32,11 @@ Antes de mergulhar no código, eu queria ver se alguém realmente estava rodando
 
 Fiz uma busca no **FOFA** por assinaturas únicas associadas a essas Web UIs.
 
-<Image src={step1Img} alt="Consulta de busca no FOFA.info encontrando instâncias expostas da Web UI do Claude Code" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={step1Img} alt="Consulta de busca no FOFA.info encontrando instâncias expostas da Web UI do Claude Code" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 Encontrei **83 instâncias expostas**. São 83 máquinas com acesso remoto a shell sem autenticação, abertas na internet.
 
-<Image src={step2Img} alt="Resultados do FOFA mostrando 83 instâncias expostas" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={step2Img} alt="Resultados do FOFA mostrando 83 instâncias expostas" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 ### 1. Execução em Caminho Arbitrário (O Override do `/projects`)
 O pior caso era como o backend decidia *onde* rodar o Claude. Interceptando a requisição para o endpoint `/projects`, consegui definir o diretório de destino como qualquer coisa que eu quisesse.

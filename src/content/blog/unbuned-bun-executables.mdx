@@ -48,7 +48,7 @@ Both kinds are available in Bun 1.5 and you pick one with the command you run:
 
 `bun compile` is short for `bun build --compile --aot`. AOT means ahead of time and [Bun still marks it as experimental](https://bun.com/docs/compiler/aot). If you want the JavaScript build from the new command you can run `bun compile --no-aot`. The AOT build still carries an interpreter for things like `eval` where the code only shows up at runtime.
 
-<Image src={buildKinds} alt="Diagram of the two Bun builds. bun build --compile stores a JavaScript bundle in the .bun section. bun compile stores a BUNAOT01 image of machine code across the .bundata and .buncode sections." style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={buildKinds} alt="Diagram of the two Bun builds. bun build --compile stores a JavaScript bundle in the .bun section. bun compile stores a BUNAOT01 image of machine code across the .bundata and .buncode sections." style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 Steps 1 to 4 below are about the JavaScript build. The machine code build gets its own section after that.
 
@@ -76,7 +76,7 @@ The file is memory mapped instead of loaded into RAM. Some of these binaries are
 
 This is the part that made real file names possible. Bun does not only concatenate your code. Before it writes the section it builds a table of every file it embedded called the `StandaloneModuleGraph` and it puts that table at the very end.
 
-<Image src={sectionLayout} alt="Layout of the .bun section from the length header through the modules and the file table to the trailer marker" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={sectionLayout} alt="Layout of the .bun section from the length header through the modules and the file table to the trailer marker" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 The last 16 bytes of the section are a literal marker:
 
@@ -118,7 +118,7 @@ Entry point: B:/~BUN/root/droid
 Graph loaders: 623 jsx, 43 binary, 40 file
 ```
 
-<Image src={droidModules} alt="Explorer showing the droid modules folder unbuned wrote, with the chunk files named from the module graph" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={droidModules} alt="Explorer showing the droid modules folder unbuned wrote, with the chunk files named from the module graph" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 The graph cannot give you names Bun already threw away. By the time it writes the table the chunks are already hashed to things like `chunk-9fxe9jf7.js` so that is what you get. unbuned reports what the compiler recorded and does not pretend to know more.
 

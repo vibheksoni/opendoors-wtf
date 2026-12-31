@@ -5,7 +5,7 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { siteConfig } from '../config/site';
 import { buildBreadcrumbJsonLd, buildProfilePageJsonLd } from '../utils/jsonLd';
-import photo from '../assets/vibhek-soni.jpg';
+import photo from '../assets/vibhek-soni.png';
 
 const pageUrl = new URL('/about/', Astro.site ?? siteConfig.site).toString();
 const description =
@@ -32,7 +32,7 @@ const description =
 		<Header />
 		<main>
 			<div class="about-head">
-				<Image src={photo} alt="Vibhek Soni" width={240} height={240} class="photo" loading="eager" />
+				<Image src={photo} alt="Vibhek Soni" width={288} height={360} class="photo" loading="eager" />
 				<div>
 					<h1>Vibhek Soni</h1>
 					<p class="handle">vibheksoni · @ImVibhek · New York</p>
@@ -86,11 +86,10 @@ const description =
 	}
 
 	.photo {
-		width: 120px;
-		height: 120px;
-		border-radius: 50%;
+		width: 144px;
+		height: 180px;
+		border-radius: var(--radius-md);
 		object-fit: cover;
-		object-position: 50% 30%;
 		border: 1px solid var(--border-hover);
 		flex-shrink: 0;
 	}

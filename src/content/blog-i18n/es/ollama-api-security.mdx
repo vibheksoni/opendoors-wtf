@@ -36,11 +36,11 @@ El comando `ollama serve` te dice que el servicio ya está corriendo en cuanto O
 
 Busqué máquinas con el puerto 11434 expuesto usando la consulta `"Ollama is running" && port="11434"`. Esa firma funciona porque la raíz de una instalación de Ollama devuelve exactamente ese texto así que sirve para encontrar instancias vivas.
 
-<Image src={step1Img} alt="Consulta en FOFA.info buscando el puerto 11434" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={step1Img} alt="Consulta en FOFA.info buscando el puerto 11434" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 La búsqueda devolvió **65.766 hosts expuestos**.
 
-<Image src={step2Img} alt="Resultados de FOFA.info mostrando 65.766 instancias de Ollama expuestas" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={step2Img} alt="Resultados de FOFA.info mostrando 65.766 instancias de Ollama expuestas" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 - El puerto 11434 estaba alcanzable en todas
 - Podía leer modelos y mandar peticiones a sus GPUs

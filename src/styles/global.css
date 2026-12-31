@@ -21,8 +21,8 @@
 	--silver: #e2e8f0;
 	--silver-dim: #94a3b8;
 
-	--bg-dark: #050505;
-	--bg-card: #0a0a0a;
+	--bg-dark: #0a0a0c;
+	--bg-card: #0f0f12;
 	--bg-card-hover: #121212;
 
 	--text-main: #ededed;
@@ -32,9 +32,8 @@
 	--border-hover: rgba(255, 255, 255, 0.15);
 
 	--radius-sm: 2px;
-	--radius-md: 4px;
-	--radius-lg: 8px;
-	--radius-pill: 9999px;
+	--radius-md: 3px;
+	--radius-lg: 3px;
 
 	--font-body: "Atkinson", system-ui, -apple-system, sans-serif;
 	--font-mono: "JetBrains Mono", "Fira Code", monospace;
@@ -86,8 +85,8 @@ body {
 	text-align: left;
 	background-color: var(--bg-dark);
 
-	/* Subtle noise texture for depth */
-	background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
+	position: relative;
+	isolation: isolate;
 
 	color: var(--text-main);
 	font-size: 17px;
@@ -99,6 +98,44 @@ body {
 	display: flex;
 	flex-direction: column;
 	min-height: 100vh;
+}
+
+/* Pixel tiles from the profile photo, drawn by scripts/background.py */
+body::before,
+body::after {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	pointer-events: none;
+	background-repeat: no-repeat;
+}
+
+body::before {
+	top: 0;
+	right: 0;
+	width: 448px;
+	height: 960px;
+	background-image: url("/bg/tiles-top.svg");
+}
+
+body::after {
+	bottom: 0;
+	left: 0;
+	width: 384px;
+	height: 576px;
+	background-image: url("/bg/tiles-bottom.svg");
+}
+
+@media (max-width: 1199px) {
+	body::before {
+		width: 200px;
+		height: 320px;
+		background-image: url("/bg/tiles-small.svg");
+	}
+
+	body::after {
+		display: none;
+	}
 }
 
 /* Selection Color */
@@ -210,7 +247,7 @@ code {
 pre {
 	padding: 1.5em;
 	border-radius: var(--radius-md);
-	background: #080808 !important; /* Slightly lighter than bg */
+	background: #0f0f12 !important; /* Slightly lighter than bg */
 	border: 1px solid var(--border-subtle);
 	overflow-x: auto;
 	margin: 2.5em 0;

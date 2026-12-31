@@ -32,11 +32,11 @@ Claude Code は CLI ですが、ブラウザで使いたいという人は多く
 
 これらの Web UI に固有のシグネチャを使って **FOFA** で検索しました。
 
-<Image src={step1Img} alt="公開されている Claude Code Web UI のインスタンスを探す FOFA.info の検索クエリ" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={step1Img} alt="公開されている Claude Code Web UI のインスタンスを探す FOFA.info の検索クエリ" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 **83 個の公開インスタンス**が見つかりました。つまり、認証なしでリモートシェルに入れるマシンが 83 台、公開インターネット上に置かれているということです。
 
-<Image src={step2Img} alt="83 個の公開インスタンスを示す FOFA の検索結果" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={step2Img} alt="83 個の公開インスタンスを示す FOFA の検索結果" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 ### 1. 任意パスでの実行 (`/projects` の上書き)
 最もひどかったのは、バックエンドが Claude を*どこで*実行するかを決める部分でした。`/projects` エンドポイントへのリクエストを傍受すると、対象ディレクトリを好きな場所に設定できました。

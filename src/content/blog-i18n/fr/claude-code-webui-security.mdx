@@ -32,11 +32,11 @@ Avant de plonger dans le code, je voulais savoir si quelqu'un faisait réellemen
 
 J'ai lancé une recherche sur **FOFA** avec des signatures propres à ces interfaces web.
 
-<Image src={step1Img} alt="Requête de recherche FOFA.info trouvant des instances exposées de l'interface web de Claude Code" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={step1Img} alt="Requête de recherche FOFA.info trouvant des instances exposées de l'interface web de Claude Code" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 J'ai trouvé **83 instances exposées**. Cela fait 83 machines avec un accès shell distant sans authentification, posées sur l'internet ouvert.
 
-<Image src={step2Img} alt="Résultats FOFA montrant 83 instances exposées" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={step2Img} alt="Résultats FOFA montrant 83 instances exposées" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 ### 1. Exécution dans un chemin arbitraire (le contournement de `/projects`)
 Le pire, c'était la façon dont le backend décidait *où* lancer Claude. En interceptant la requête vers l'endpoint `/projects`, je pouvais définir le répertoire cible comme je voulais.

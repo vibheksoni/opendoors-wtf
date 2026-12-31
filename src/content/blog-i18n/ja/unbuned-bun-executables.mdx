@@ -50,7 +50,7 @@ Bun 1.5ではどちらの種類も使えて、実行するコマンドで選び�
 
 `bun compile`は`bun build --compile --aot`の省略形です。AOTはahead of time（事前コンパイル）の意味で、[Bunは今もこれを実験的な機能としています](https://bun.com/docs/compiler/aot)。新しいコマンドでJavaScript版のビルドが欲しい場合は、`bun compile --no-aot`を実行します。AOTビルドにもインタプリタは残っていて、`eval`のように実行時になって初めてコードが現れるものに使われます。
 
-<Image src={buildKinds} alt="2種類のBunビルドの図。bun build --compileはJavaScriptバンドルを.bunセクションに格納します。bun compileは機械語のBUNAOT01イメージを.bundataセクションと.buncodeセクションにまたがって格納します。" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={buildKinds} alt="2種類のBunビルドの図。bun build --compileはJavaScriptバンドルを.bunセクションに格納します。bun compileは機械語のBUNAOT01イメージを.bundataセクションと.buncodeセクションにまたがって格納します。" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 以下の手順1から4はJavaScript版のビルドについての話です。機械語版のビルドは、その後の専用のセクションで扱います。
 
@@ -80,7 +80,7 @@ ELFとMach-Oも、それぞれのヘッダで同じように処理します。un
 
 セクションの最後の16バイトは、文字列そのままのマーカーです。
 
-<Image src={sectionLayout} alt="bun セクションの図。長さヘッダー、JavaScript モジュール、埋め込みデータ、続いてファイルテーブル、32 バイトの Offsets 構造、最後に trailer マーカーが並ぶ" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={sectionLayout} alt="bun セクションの図。長さヘッダー、JavaScript モジュール、埋め込みデータ、続いてファイルテーブル、32 バイトの Offsets 構造、最後に trailer マーカーが並ぶ" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 ```text
 \n---- Bun! ----\n
@@ -120,7 +120,7 @@ Entry point: B:/~BUN/root/droid
 Graph loaders: 623 jsx, 43 binary, 40 file
 ```
 
-<Image src={droidModules} alt="unbunedが書き出したdroidのモジュールフォルダを表示するWindowsエクスプローラー。0000-chunk-m0vzr57a.jsから0030-chunk-s3q890qc.js、および0008-droid.jsといったファイルが並んでいる" style="border-radius: 8px; border: 1px solid var(--border-subtle); margin: 2rem 0;" />
+<Image src={droidModules} alt="unbunedが書き出したdroidのモジュールフォルダを表示するWindowsエクスプローラー。0000-chunk-m0vzr57a.jsから0030-chunk-s3q890qc.js、および0008-droid.jsといったファイルが並んでいる" style="border-radius: var(--radius-md); border: 1px solid var(--border-subtle); margin: 2rem 0;" />
 
 グラフからは、Bunがすでに捨ててしまった名前は取り出せません。Bunがテーブルを書く時点で、チャンクはすでに `chunk-9fxe9jf7.js` のようなハッシュ名になっているので、得られるのはその名前です。unbunedはコンパイラが記録した内容をそのまま報告するだけで、それ以上を知っているふりはしません。
 

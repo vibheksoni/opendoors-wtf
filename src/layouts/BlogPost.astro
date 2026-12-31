@@ -9,7 +9,7 @@ import { siteConfig } from '../config/site';
 import { buildBlogPostingJsonLd, buildBreadcrumbJsonLd } from '../utils/jsonLd';
 import { sortPosts } from '../utils/posts';
 import { toSlug, toTitle } from '../utils/tags';
-import authorPhoto from '../assets/vibhek-soni.jpg';
+import authorPhoto from '../assets/vibhek-soni.png';
 import { LANGUAGES, t, type Lang } from '../i18n';
 
 type Props = CollectionEntry<'blog'>['data'] & {
@@ -111,7 +111,7 @@ const withBase = (path: string) => {
 			.hero-image img {
 				display: block;
 				margin: 0 auto;
-				border-radius: 16px;
+				border-radius: var(--radius-md);
 				box-shadow: 0 20px 40px -10px rgba(0,0,0,0.5);
 				border: 1px solid var(--border-subtle);
 			}
@@ -205,11 +205,10 @@ const withBase = (path: string) => {
 				border-top: 1px solid var(--border-subtle);
 			}
 			.author-photo {
-				width: 64px;
-				height: 64px;
-				border-radius: 50%;
+				width: 72px;
+				height: 90px;
+				border-radius: var(--radius-md);
 				object-fit: cover;
-				object-position: 50% 30%;
 				flex-shrink: 0;
 			}
 			.author-box p {
@@ -259,7 +258,7 @@ const withBase = (path: string) => {
 				margin-top: 4rem;
 				padding: 1.5rem 1.75rem;
 				border: 1px solid var(--border-subtle);
-				border-radius: 14px;
+				border-radius: var(--radius-md);
 				background: rgba(255, 255, 255, 0.02);
 			}
 			.project-card p {
@@ -322,7 +321,7 @@ const withBase = (path: string) => {
 				display: block;
 				padding: 1rem 1.25rem;
 				border: 1px solid var(--border-subtle);
-				border-radius: 12px;
+				border-radius: var(--radius-md);
 				text-decoration: none;
 				transition: border-color 0.2s ease;
 			}
@@ -407,7 +406,7 @@ const withBase = (path: string) => {
 						</aside>
 					)}
 					<aside class="author-box" aria-label="About the author">
-						<Image src={authorPhoto} alt="Vibhek Soni" width={128} height={128} class="author-photo" />
+						<Image src={authorPhoto} alt="Vibhek Soni" width={144} height={180} class="author-photo" />
 						<div>
 							<p class="author-name">{strings.writtenBy} <a href={siteConfig.author.url} rel="author">{siteConfig.author.name}</a></p>
 							<p class="author-bio">{strings.bio}</p>
