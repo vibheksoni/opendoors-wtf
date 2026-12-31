@@ -2,6 +2,7 @@
 import { render, type CollectionEntry } from 'astro:content';
 import BlogPost from '../../../layouts/BlogPost.astro';
 import { siteConfig } from '../../../config/site';
+import { translationMarkdownUrl } from '../../../utils/posts';
 import { getTranslations } from '../../../utils/translations';
 import { alternatesFor } from '../../../utils/translations';
 
@@ -20,6 +21,6 @@ const originalUrl = `${siteConfig.site}/blog/${entry.data.source}/`;
 const { lang, source, ...data } = entry.data;
 ---
 
-<BlogPost {...data} lang={lang} alternates={alternates} originalUrl={originalUrl}>
+<BlogPost {...data} lang={lang} alternates={alternates} originalUrl={originalUrl} markdownUrl={translationMarkdownUrl(entry)}>
 	<Content />
 </BlogPost>

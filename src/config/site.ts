@@ -51,8 +51,8 @@ export const siteConfig = {
 			slug: 'freetheai',
 			name: 'FreeTheAI',
 			url: 'https://freetheai.org/',
-			blurb: 'Free AI API and open model marketplace',
-			summary: 'A free AI API and open model marketplace behind one OpenAI compatible endpoint. I built and run the Go gateway behind it, including accounts, billing, rate limits and abuse controls.',
+			blurb: 'AI API marketplace',
+			summary: 'An AI API marketplace behind one OpenAI compatible endpoint. I built and run the Go gateway behind it, including accounts, billing, rate limits and abuse controls.',
 			links: [
 				{ label: 'Site', url: 'https://freetheai.org/' },
 				{ label: 'Docs', url: 'https://freetheai.org/docs' },

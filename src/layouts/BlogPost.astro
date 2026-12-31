@@ -116,79 +116,201 @@ const withBase = (path: string) => {
 				border: 1px solid var(--border-subtle);
 			}
 			.prose {
-				width: 720px;
-				max-width: calc(100% - 2em);
+				width: 740px;
+				max-width: 100%;
 				margin: auto;
-				padding: 1em;
-				color: var(--text-muted);
+				padding: 1rem 1.25rem;
+				background: var(--bg-dark);
+				color: #d2d2d8;
+				font-size: 1.06rem;
+				overflow-wrap: break-word;
+				line-height: 1.75;
 			}
-			.title {
-				margin-bottom: 0;
-				padding: 0;
-				text-align: center;
-				line-height: 1;
+			.prose > :global(p) {
+				margin: 0 0 1.35rem;
+				color: inherit;
 			}
-			.title hr {
-				margin: 2.5rem 0 0;
+			.prose > :global(p a),
+			.prose > :global(ul a),
+			.prose > :global(ol a) {
+				border-bottom: 1px solid rgba(249, 115, 22, 0.4);
 			}
-			.title + :global(*) {
-				margin-top: 2.5rem;
+			.prose > :global(h2) {
+				margin: 2.75rem 0 0.75rem;
+				font-size: 1.45rem;
+				line-height: 1.25;
+				letter-spacing: -0.015em;
 			}
-			.title h1 {
-				margin: 0.5em 0;
+			.prose > :global(h3) {
+				margin: 2.25rem 0 0.7rem;
+				font-size: 1.2rem;
+				line-height: 1.3;
+				letter-spacing: -0.01em;
+			}
+			.prose > :global(ul),
+			.prose > :global(ol) {
+				margin: 0 0 1.35rem;
+				padding-left: 1.35rem;
+			}
+			.prose > :global(ul li),
+			.prose > :global(ol li) {
+				margin-bottom: 0.45rem;
+			}
+			.prose > :global(ul li)::marker {
+				color: var(--accent);
+			}
+			.prose > :global(pre) {
+				margin: 0 0 1.6rem;
+				padding: 1.1rem 1.25rem;
+				font-size: 1rem;
+				line-height: 1.6;
+			}
+			.prose > :global(table) {
+				width: 100%;
+				margin: 0 0 1.6rem;
+				border: 1px solid #2a2a30;
+				border-collapse: collapse;
+				font-size: 0.97rem;
+				line-height: 1.5;
+			}
+			.prose > :global(table th),
+			.prose > :global(table td) {
+				padding: 0.6rem 0.85rem;
+				border: 1px solid #2a2a30;
+				text-align: left;
+				vertical-align: top;
+			}
+			.prose > :global(table th) {
+				background: #15151a;
 				color: #fff;
 			}
-			.date {
-				margin-bottom: 0.5em;
-				color: var(--text-muted);
-				font-size: 0.95rem;
+			@media (max-width: 480px) {
+				.prose > :global(table) {
+					display: block;
+					border: none;
+					overflow-x: auto;
+				}
 			}
-			.last-updated-on {
-				font-style: italic;
-				font-size: 0.9em;
-				opacity: 0.8;
+			.title + :global(*) {
+				margin-top: 2rem;
+			}
+			.title h1 {
+				margin: 0.6rem 0 1.1rem;
+				color: #fff;
+				font-size: clamp(2rem, 5vw, 2.7rem);
+				line-height: 1.15;
+				letter-spacing: -0.02em;
+				text-wrap: pretty;
+			}
+			.date {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0 0.6rem;
+				color: var(--text-muted);
+				font-size: 0.92rem;
+				line-height: 1.6;
+			}
+			.last-updated-on::before {
+				content: "·";
+				margin-right: 0.6rem;
+			}
+			.meta {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				justify-content: space-between;
+				gap: 0.5rem 1rem;
+			}
+			.lang-switch {
+				position: relative;
+				width: 7.25rem;
+				font-size: 0.92rem;
+				line-height: 1.4;
+			}
+			.lang-switch summary {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 0.5rem;
+				padding: 0.3rem 0.7rem;
+				border: 1px solid #2a2a30;
+				border-radius: var(--radius-md);
+				background: #0d0d10;
+				color: #d4d4d8;
+				cursor: pointer;
+				list-style: none;
+			}
+			.lang-switch summary::-webkit-details-marker {
+				display: none;
+			}
+			.lang-switch summary::after {
+				content: '';
+				width: 0.4rem;
+				height: 0.4rem;
+				margin-top: -0.2rem;
+				border: solid var(--text-muted);
+				border-width: 0 1.5px 1.5px 0;
+				transform: rotate(45deg);
+			}
+			.lang-switch summary:hover {
+				border-color: rgba(255, 255, 255, 0.28);
+				color: #fff;
+			}
+			.lang-switch nav {
+				position: absolute;
+				top: calc(100% + 4px);
+				right: 0;
+				left: 0;
+				z-index: 5;
+				display: grid;
+				border: 1px solid #2a2a30;
+				border-radius: var(--radius-md);
+				background: #0d0d10;
+				overflow: hidden;
+			}
+			.lang-switch nav a {
+				padding: 0.45rem 0.7rem;
+				border: none;
+				color: #d4d4d8;
+			}
+			.lang-switch nav a + a {
+				border-top: 1px solid #2a2a30;
+			}
+			.lang-switch nav a:hover {
+				background: #1a1a20;
+				color: #fff;
+			}
+			.lang-switch nav a[aria-current] {
+				color: var(--accent);
 			}
 			.tag-list {
 				display: flex;
 				flex-wrap: wrap;
-				gap: 0.4rem 1.25rem;
-				justify-content: center;
-				margin: 1.25rem 0 0;
+				gap: 1px;
+				margin: 0;
 				padding: 0;
+				border: 1px solid #2a2a30;
+				border-radius: var(--radius-md);
+				background: #2a2a30;
+				font-size: 0.92rem;
+				line-height: 1.4;
 				list-style: none;
-				font-family: var(--font-mono);
-				font-size: 0.8rem;
+				overflow: hidden;
+			}
+			.tag-list li {
+				flex: 1 0 auto;
+				margin: 0;
 			}
 			.tag-list a {
-				color: var(--silver-dim);
-				text-decoration: none;
-			}
-			.tag-list a::before {
-				content: '#';
-				color: var(--accent);
-				margin-right: 0.15rem;
+				display: block;
+				padding: 0.5rem 0.8rem;
+				border: none;
+				background: #0d0d10;
+				color: #c4c4cc;
+				text-align: center;
 			}
 			.tag-list a:hover {
-				color: var(--accent);
-			}
-			.lang-switch {
-				display: flex;
-				flex-wrap: wrap;
-				justify-content: center;
-				gap: 0.35rem 1rem;
-				margin-top: 1rem;
-				font-family: var(--font-mono);
-				font-size: 0.78rem;
-				color: var(--silver-dim);
-			}
-			.lang-switch a {
-				color: var(--silver-dim);
-				text-decoration: none;
-			}
-			.lang-switch a:hover {
-				color: var(--accent);
-			}
-			.lang-switch .current {
+				background: #22160d;
 				color: var(--accent);
 			}
 			.translated-note {
@@ -354,15 +476,25 @@ const withBase = (path: string) => {
 				)}
 				<div class="prose">
 					<header class="title">
-						<div class="date">
-							<FormattedDate date={pubDate} locale={LANGUAGES[lang].dateLocale} />
-							{
-								updatedDate && (
+						<div class="meta">
+							<div class="date">
+								<FormattedDate date={pubDate} locale={LANGUAGES[lang].dateLocale} />
+								{updatedDate && (
 									<div class="last-updated-on">
 										{strings.updated} <FormattedDate date={updatedDate} locale={LANGUAGES[lang].dateLocale} />
 									</div>
-								)
-							}
+								)}
+							</div>
+							{alternates.length > 1 && (
+								<details class="lang-switch">
+									<summary aria-label={`${strings.readIn}: ${LANGUAGES[lang].name}`}>{LANGUAGES[lang].name}</summary>
+									<nav aria-label={strings.readIn}>
+										{alternates.map((alt) => (
+											<a href={new URL(alt.href).pathname} hreflang={alt.lang} lang={alt.lang} aria-current={alt.lang === lang ? 'page' : undefined}>{LANGUAGES[alt.lang].name}</a>
+										))}
+									</nav>
+								</details>
+							)}
 						</div>
 						<h1>{title}</h1>
 						{tags?.length ? (
@@ -374,22 +506,9 @@ const withBase = (path: string) => {
 								))}
 							</ul>
 						) : null}
-						{alternates.length > 1 && (
-							<nav class="lang-switch" aria-label={strings.readIn}>
-								<span>{strings.readIn}</span>
-								{alternates.map((alt) =>
-									alt.lang === lang ? (
-										<span class="current" aria-current="page">{LANGUAGES[alt.lang].name}</span>
-									) : (
-										<a href={alt.href} hreflang={alt.lang} lang={alt.lang}>{LANGUAGES[alt.lang].name}</a>
-									),
-								)}
-							</nav>
-						)}
 						{originalUrl && (
 							<p class="translated-note">{strings.translatedFrom} <a href={originalUrl} hreflang="en">English</a>.</p>
 						)}
-						<hr />
 					</header>
 					<slot />
 					{lang === 'en' && project && (
@@ -442,5 +561,19 @@ const withBase = (path: string) => {
 			</article>
 		</main>
 		<Footer />
+		<script>
+			const menu = document.querySelector<HTMLDetailsElement>('details.lang-switch');
+			document.addEventListener('click', (event) => {
+				if (menu?.open && !menu.contains(event.target as Node)) {
+					menu.open = false;
+				}
+			});
+			document.addEventListener('keydown', (event) => {
+				if (event.key === 'Escape' && menu?.open) {
+					menu.open = false;
+					menu.querySelector('summary')?.focus();
+				}
+			});
+		</script>
 	</body>
 </html>

@@ -2,13 +2,13 @@
 import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
-import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
+import PostCard from '../../components/PostCard.astro';
 import { siteConfig } from '../../config/site';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 import { buildBlogJsonLd, buildBreadcrumbJsonLd } from '../../utils/jsonLd';
 import { countTags, postUrl, sortPosts } from '../../utils/posts';
-import { toSlug, toTitle } from '../../utils/tags';
+import { toTitle } from '../../utils/tags';
 
 const posts = sortPosts(await getCollection('blog'));
 const allTags = countTags(posts);
@@ -65,9 +65,7 @@ const withBase = (path: string) => {
 				font-size: 0.95rem;
 			}
 
-			/* Cells share one hairline: the gap shows the container color */
-			.filter-bar,
-			.card-tags {
+			.filter-bar {
 				display: grid;
 				gap: 1px;
 				background: #2a2a30;
@@ -130,8 +128,7 @@ const withBase = (path: string) => {
 				color: #0a0a0c;
 			}
 
-			.filter-tag:focus-visible,
-			.card-tags a:focus-visible {
+			.filter-tag:focus-visible {
 				outline: 2px solid #fff;
 				outline-offset: -2px;
 			}
@@ -143,83 +140,6 @@ const withBase = (path: string) => {
 				list-style: none;
 				margin: 0;
 				padding: 0;
-			}
-
-			.post-item {
-				position: relative;
-				display: flex;
-				flex-direction: column;
-				border: 1px solid #2a2a30;
-				border-radius: var(--radius-md);
-				background: #0d0d10;
-				overflow: hidden;
-				transition: border-color 0.2s, background 0.2s, opacity 0.3s;
-			}
-
-			.post-item:hover {
-				border-color: rgba(255, 255, 255, 0.28);
-				background: #121216;
-			}
-
-			.post-item.hidden {
-				display: none;
-			}
-
-			.card-body {
-				flex: 1;
-				padding: 1rem 1.25rem 1.1rem;
-			}
-
-			.date {
-				margin: 0 0 0.4rem;
-				color: var(--text-muted);
-				font-size: 0.85rem;
-			}
-
-			.title {
-				margin: 0;
-				font-size: 1.2rem;
-				line-height: 1.3;
-				letter-spacing: -0.01em;
-			}
-
-			.title a {
-				color: #fff;
-				border: none;
-			}
-
-			/* The title link covers the whole card, tag links sit above it */
-			.title a::after {
-				content: "";
-				position: absolute;
-				inset: 0;
-			}
-
-			.card-tags {
-				position: relative;
-				z-index: 1;
-				grid-auto-flow: column;
-				grid-auto-columns: minmax(0, 1fr);
-				border-top: 1px solid #2a2a30;
-			}
-
-			.card-tags a {
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				padding: 0.45rem 0.4rem;
-				border: none;
-				background: #0a0a0c;
-				color: #c4c4cc;
-				font-size: 0.85rem;
-				line-height: 1.3;
-				text-align: center;
-				transition: background 0.15s, color 0.15s;
-			}
-
-			.card-tags a:hover {
-				background: #22160d;
-				color: var(--accent);
 			}
 
 			@media (max-width: 720px) {
@@ -242,14 +162,6 @@ const withBase = (path: string) => {
 				.filter-tag .num {
 					padding: 0.5rem 0;
 				}
-
-				.card-tags {
-					grid-auto-columns: auto;
-				}
-
-				.card-tags a {
-					font-size: 0.8rem;
-				}
 			}
 		</style>
 	</head>
@@ -271,23 +183,7 @@ const withBase = (path: string) => {
 				<ul id="post-grid">
 					{
 						posts.map((post) => (
-							<li class="post-item" data-tags={post.data.tags ? post.data.tags.join(',') : ''}>
-								<div class="card-body">
-									<p class="date">
-										<FormattedDate date={post.data.pubDate} />
-									</p>
-									<h2 class="title">
-										<a href={withBase(`/blog/${post.id}/`)}>{post.data.title}</a>
-									</h2>
-								</div>
-								{post.data.tags.length > 0 && (
-									<div class="card-tags">
-										{post.data.tags.slice(0, 3).map((tag) => (
-											<a href={withBase(`/tags/${toSlug(tag)}/`)}>{toTitle(tag)}</a>
-										))}
-									</div>
-								)}
-							</li>
+							<PostCard post={post} />
 						))
 					}
 				</ul>

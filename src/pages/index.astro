@@ -3,8 +3,8 @@ import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
-import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import PostCard from '../components/PostCard.astro';
 import { siteConfig } from '../config/site';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 import { buildBreadcrumbJsonLd, buildWebSiteJsonLd } from '../utils/jsonLd';
@@ -62,20 +62,7 @@ const withBase = (path: string) => {
 				<h2>Latest posts</h2>
 				<ul>
 					{posts.slice(0, 4).map((post) => (
-						<li>
-							<a href={withBase(`/blog/${post.id}/`)} class="card">
-								<h3>{post.data.title}</h3>
-								<p>{post.data.description}</p>
-								<div class="meta-row">
-									<div class="date">
-										<FormattedDate date={post.data.pubDate} />
-									</div>
-									<svg class="card-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-										<path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-									</svg>
-								</div>
-							</a>
-						</li>
+						<PostCard post={post} headingLevel="h3" showDescription />
 					))}
 				</ul>
 			</section>
@@ -178,7 +165,8 @@ const withBase = (path: string) => {
 		display: block;
 		height: 100%;
 		padding: 1rem 1.25rem;
-		border: 1px solid var(--border-subtle);
+		border: 1px solid #2a2a30;
+		background: #0d0d10;
 		border-radius: var(--radius-md);
 		text-decoration: none;
 		transition: border-color 0.2s ease;
@@ -325,73 +313,7 @@ const withBase = (path: string) => {
 	/* Latest Posts Cards */
 	.latest ul {
 		grid-template-columns: 1fr;
-	}
-
-	.latest ul li {
-		display: flex;
-	}
-
-	.latest .card {
-		display: flex;
-		flex-direction: column;
-		width: 100%;
-		height: 100%;
-		border: 1px solid var(--border-subtle);
-		border-radius: var(--radius-md);
-		padding: 2rem;
-		text-decoration: none;
-		color: inherit;
-		background: #0d0d10;
-		position: relative;
-		overflow: hidden;
-		transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-	}
-
-	.latest .card:hover {
-		transform: translateY(-4px);
-		border-color: rgba(255, 255, 255, 0.28);
-		background: #141418;
-	}
-
-	.latest .card h3 {
-		margin: 0 0 0.75rem 0;
-		font-size: 1.5rem;
-		color: #fff;
-		transition: color 0.2s;
-	}
-
-	.latest .card p {
-		color: var(--text-muted);
-		margin-bottom: 1.5rem;
-		line-height: 1.6;
-		display: -webkit-box;
-		-webkit-line-clamp: 2;
-		-webkit-box-orient: vertical;
-		overflow: hidden;
-	}
-
-	.meta-row {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		margin-top: auto;
-	}
-
-	.date {
-		color: var(--silver-dim);
-		font-size: 0.85rem;
-		font-family: var(--font-mono);
-		opacity: 0.8;
-	}
-
-	.card-arrow {
-		color: var(--text-muted);
-		transition: transform 0.2s, color 0.2s;
-	}
-
-	.card:hover .card-arrow {
-		transform: translateX(4px);
-		color: var(--accent);
+		gap: 1rem;
 	}
 
 	/* Topics */
@@ -447,7 +369,7 @@ const withBase = (path: string) => {
 
 	@media (min-width: 768px) {
 		.latest ul {
-			grid-template-columns: repeat(2, 1fr);
+			grid-template-columns: repeat(2, minmax(0, 1fr));
 		}
 	}
 </style>

@@ -173,7 +173,8 @@ h1, h2, h3, h4, h5, h6 {
 	color: #ffffff;
 	line-height: 1.1;
 	letter-spacing: -0.03em;
-	font-weight: 700;
+	font-weight: 600;
+	font-feature-settings: "ss04";
 }
 
 h1 { font-size: clamp(2.5rem, 5vw, 4rem); letter-spacing: -0.05em; }
