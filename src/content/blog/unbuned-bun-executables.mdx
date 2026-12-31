@@ -294,19 +294,19 @@ function unlock(a0, a1) {
   if (!(a0._14 & 1)) {
     return "already open";
   }
-  const t1 = a1 === "opensesame";
-  if (!t1) {
-    t1._14 = false;
+  if (a1 === "opensesame") {
+    a0._14 = false;
     return "welcome in";
   }
-  t1._18 = t1._18 + 1 - (t1._18 >>> 53);
-  return t1._18 + 1 - (t1._18 >>> 53) <= 3 ? "wrong code" : "alarm";
+  const t2 = a0._18 + 1 - (a0._18 >>> 53);
+  a0._18 = t2;
+  return t2 <= 3 ? "wrong code" : "alarm";
 }
 ```
 
 You can tell what it does right away. The password, the messages and the limit of 3 tries are all there. `_14` is `locked` and `_18` is `tries` because the image did not give up those field names here.
 
-It also got two things wrong. The `opensesame` check is flipped and it writes to `t1` where it should write to `a0`. That is why I call the output a reading aid. You cannot run it and you should check anything important against the machine code.
+The first version of the lifter got this one wrong. The `opensesame` check came back flipped and it wrote to the wrong variable. Bun's string compare leaves its answer in the CPU flags and the lifter was reading a register instead. I found that while writing this post and it is fixed now. It is also why I call the output a reading aid. You cannot run it and you should check anything important against the machine code.
 
 Bun moves code around too. In my first version of this test `unlock` was not in the output as its own function because the compiler had copied it into the code that called it.
 

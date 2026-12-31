@@ -296,19 +296,19 @@ function unlock(a0, a1) {
   if (!(a0._14 & 1)) {
     return "already open";
   }
-  const t1 = a1 === "opensesame";
-  if (!t1) {
-    t1._14 = false;
+  if (a1 === "opensesame") {
+    a0._14 = false;
     return "welcome in";
   }
-  t1._18 = t1._18 + 1 - (t1._18 >>> 53);
-  return t1._18 + 1 - (t1._18 >>> 53) <= 3 ? "wrong code" : "alarm";
+  const t2 = a0._18 + 1 - (a0._18 >>> 53);
+  a0._18 = t2;
+  return t2 <= 3 ? "wrong code" : "alarm";
 }
 ```
 
 On voit tout de suite ce qu'elle fait. Le mot de passe, les messages et la limite de 3 essais sont tous là. `_14` correspond à `locked` et `_18` à `tries`, parce qu'ici l'image n'a pas livré ces noms de champs.
 
-Il s'est aussi trompé sur deux points. Le test sur `opensesame` est inversé, et il écrit dans `t1` là où il devrait écrire dans `a0`. C'est pour cela que je présente la sortie comme une aide à la lecture. Vous ne pouvez pas l'exécuter, et vous devriez vérifier tout ce qui compte dans le code machine.
+La première version du lifter s'est trompée ici. Le test sur `opensesame` ressortait inversé et il écrivait dans la mauvaise variable. La comparaison de chaînes de Bun laisse sa réponse dans les flags du CPU, alors que le lifter lisait un registre. Je l'ai découvert en écrivant cet article et c'est maintenant corrigé. C'est aussi pour cela que je présente la sortie comme une aide à la lecture. Vous ne pouvez pas l'exécuter, et vous devriez vérifier tout ce qui compte dans le code machine.
 
 Bun déplace aussi du code. Dans ma première version de ce test, `unlock` n'apparaissait pas dans la sortie comme une fonction à part, parce que le compilateur l'avait recopiée dans le code qui l'appelait.
 

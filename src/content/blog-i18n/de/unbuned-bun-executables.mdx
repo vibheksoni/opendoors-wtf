@@ -296,19 +296,19 @@ function unlock(a0, a1) {
   if (!(a0._14 & 1)) {
     return "already open";
   }
-  const t1 = a1 === "opensesame";
-  if (!t1) {
-    t1._14 = false;
+  if (a1 === "opensesame") {
+    a0._14 = false;
     return "welcome in";
   }
-  t1._18 = t1._18 + 1 - (t1._18 >>> 53);
-  return t1._18 + 1 - (t1._18 >>> 53) <= 3 ? "wrong code" : "alarm";
+  const t2 = a0._18 + 1 - (a0._18 >>> 53);
+  a0._18 = t2;
+  return t2 <= 3 ? "wrong code" : "alarm";
 }
 ```
 
 Man erkennt sofort, was die Funktion macht. Das Passwort, die Meldungen und das Limit von 3 Versuchen sind alle da. `_14` ist `locked` und `_18` ist `tries`, weil das Image diese Feldnamen hier nicht preisgegeben hat.
 
-Zwei Dinge sind außerdem falsch. Die `opensesame`-Prüfung ist umgedreht, und es wird in `t1` geschrieben, wo in `a0` geschrieben werden sollte. Deshalb nenne ich die Ausgabe eine Lesehilfe. Du kannst sie nicht ausführen, und alles Wichtige solltest du gegen den Maschinencode prüfen.
+Die erste Version des Lifters lag hier falsch. Die `opensesame`-Prüfung kam umgedreht zurück und es wurde in die falsche Variable geschrieben. Buns Stringvergleich hinterlässt sein Ergebnis in den CPU-Flags, der Lifter hat aber ein Register gelesen. Das ist mir beim Schreiben dieses Posts aufgefallen und ist jetzt behoben. Auch deshalb nenne ich die Ausgabe eine Lesehilfe. Du kannst sie nicht ausführen, und alles Wichtige solltest du gegen den Maschinencode prüfen.
 
 Bun verschiebt auch Code. In meiner ersten Version dieses Tests tauchte `unlock` in der Ausgabe nicht als eigene Funktion auf, weil der Compiler sie in den aufrufenden Code hineinkopiert hatte.
 

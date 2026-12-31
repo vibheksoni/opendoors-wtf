@@ -296,19 +296,19 @@ function unlock(a0, a1) {
   if (!(a0._14 & 1)) {
     return "already open";
   }
-  const t1 = a1 === "opensesame";
-  if (!t1) {
-    t1._14 = false;
+  if (a1 === "opensesame") {
+    a0._14 = false;
     return "welcome in";
   }
-  t1._18 = t1._18 + 1 - (t1._18 >>> 53);
-  return t1._18 + 1 - (t1._18 >>> 53) <= 3 ? "wrong code" : "alarm";
+  const t2 = a0._18 + 1 - (a0._18 >>> 53);
+  a0._18 = t2;
+  return t2 <= 3 ? "wrong code" : "alarm";
 }
 ```
 
 Dá para perceber na hora o que ela faz. A senha, as mensagens e o limite de 3 tentativas estão todos lá. `_14` é `locked` e `_18` é `tries`, porque aqui a imagem não entregou esses nomes de campo.
 
-Ele também errou duas coisas. A verificação de `opensesame` está invertida e ele escreve em `t1` onde deveria escrever em `a0`. É por isso que chamo a saída de um auxílio de leitura. Você não consegue executá-la e deve conferir no código de máquina qualquer coisa importante.
+A primeira versão do lifter errou aqui. A verificação de `opensesame` voltava invertida e ele escrevia na variável errada. A comparação de strings do Bun deixa a resposta nas flags da CPU e o lifter estava lendo um registrador. Encontrei isso enquanto escrevia este post e já está corrigido. É também por isso que chamo a saída de um auxílio de leitura. Você não consegue executá-la e deve conferir no código de máquina qualquer coisa importante.
 
 O Bun também muda o código de lugar. Na minha primeira versão desse teste, `unlock` não aparecia na saída como uma função própria porque o compilador a tinha copiado para dentro do código que a chamava.
 
