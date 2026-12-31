@@ -16,7 +16,7 @@ const lang = Astro.params.lang as Lang;
 const strings = t(lang);
 const posts = (await getTranslations())
 	.filter((entry) => entry.data.lang === lang)
-	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf() || a.id.localeCompare(b.id));
 const pageUrl = `${siteConfig.site}/${lang}/blog/`;
 const alternates = [
 	{ lang: 'en' as Lang, href: `${siteConfig.site}/blog/` },

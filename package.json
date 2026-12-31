@@ -9,14 +9,18 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/mdx": "^4.3.13",
-    "@astrojs/rss": "^4.0.15",
-    "@astrojs/sitemap": "^3.7.0",
-    "astro": "^5.16.14",
-    "sharp": "^0.34.5"
+    "@astrojs/mdx": "^8.2.1",
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.7",
+    "sharp": "^0.35.6"
   },
   "packageManager": "pnpm@9.15.4",
   "pnpm": {
+    "overrides": {
+      "svgo>css-select": "^7.0.0",
+      "svgo>css-what": "^8.1.0"
+    },
     "neverBuiltDependencies": [
       "sharp"
     ]

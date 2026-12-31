@@ -4,7 +4,7 @@ import { siteConfig } from '../config/site';
 export function sortPosts(posts: CollectionEntry<'blog'>[]): CollectionEntry<'blog'>[] {
 	return posts
 		.filter((post) => !post.data.draft)
-		.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+		.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf() || a.id.localeCompare(b.id));
 }
 
 export function collectTags(posts: CollectionEntry<'blog'>[]): string[] {
